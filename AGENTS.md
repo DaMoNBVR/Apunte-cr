@@ -25,9 +25,10 @@ Run lint and typecheck before declaring any task done.
 
 ## Navigation & Routing
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- Este proyecto **NO usa Expo Router** ni el directorio `src/app/`.
+- Usa **React Navigation** mediante `src/navigation/AppNavigator.tsx` para la navegación protegida por rol.
+- Las pantallas viven en `src/screens/`; los componentes reutilizables viven en `src/components/`.
+- Mantente estrictamente alineado con `.github/copilot-instructions.md` y `docs/01_ARQUITECTURA.md`.
 
 ## Building with EAS
 

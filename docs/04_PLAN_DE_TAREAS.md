@@ -1,0 +1,56 @@
+# 04. Plan de Ejecución por Fases — ApunteCR
+
+> **Instrucción para el Agente:** Ejecuta UNA tarea a la vez. Al finalizarla y verificar que `npx tsc --noEmit` pasa sin errores, cambia `[ ]` por `[x]` y actualiza la sección "Bitácora de Estado".
+
+## Fase 1: Cimientos y Entorno Local ($0)
+- [x] **T1.1:** Inicializar proyecto Expo con plantilla TypeScript limpia y verificar `"strict": true` en `tsconfig.json`.
+- [x] **T1.2:** Crear estructura de carpetas (`firebase/`, `src/config/`, `src/context/`, `src/types/`, `src/services/`, `src/utils/`, `src/components/`, `src/screens/`, `src/navigation/`, `tests/`).
+- [x] **T1.3:** Crear `firebase.json` en la raíz (apuntando a `firebase/firestore.rules` y `firebase/firestore.indexes.json`) y configurar Firebase Local Emulator Suite (Auth puerto 9099, Firestore puerto 8080).
+- [x] **T1.4:** Crear `src/types/models.ts` exactamente según `docs/03_CONTRATOS_DATOS.md`.
+
+## Fase 2: Configuración Firebase, Utilidades y Capa de Servicios
+- [x] **T2.1:** Implementar `src/config/firebase.ts` con conexión automática a Emuladores en `__DEV__` y `persistentLocalCache` condicional para `Platform.OS === 'web'`.
+- [x] **T2.2:** Implementar `src/utils/formatters.ts` (formato `₡`, fecha `YYYY-MM-DD` en zona `America/Costa_Rica`) y `src/utils/validators.ts` (validación de abonos y límites).
+- [x] **T2.3:** Implementar `src/services/authService.ts` (login, logout, lectura de `usuarios_globales` y creación de cajeros mediante app secundaria).
+- [x] **T2.4:** Implementar `src/services/clientesService.ts` (crear cliente, listar activos, actualizar límite de crédito).
+- [x] **T2.5:** Implementar `src/services/movimientosService.ts` usando `writeBatch` atómico para `venta_contado`, `venta_credito` y `abono` (actualizando saldo de cliente y `resumenes_diarios`).
+- [x] **T2.6:** Implementar `src/services/adminService.ts` (funciones SuperAdmin: crear negocio + dueño inicial, alternar `activo: true/false`).
+
+## Fase 3: Pruebas de Seguridad y Lógica en Emulator Suite
+- [x] **T3.1:** Crear `tests/security.test.ts` usando `@firebase/rules-unit-testing` y validar: aislamiento entre `negocioA` y `negocioB`, bloqueo de `cajero` al borrar movimientos, bloqueo cuando `negocio.activo == false` y prohibición de saldos negativos.
+- [x] **T3.2:** Ejecutar suite de pruebas en local contra el Emulador y confirmar 100% de tests aprobados.
+
+## Fase 4: Contexto de Sesión, Navegación e Interfaz de Usuario (UI)
+- [x] **T4.1:** Implementar `src/context/AuthContext.tsx` (manejo de sesión, rol y detección de `negocio.activo == false`).
+- [x] **T4.2:** Configurar navegación protegida por rol en `src/navigation/AppNavigator.tsx` (separando rutas públicas, Cajero, Dueño y SuperAdmin).
+- [x] **T4.3:** Construir pantallas de autenticación (`LoginScreen` y `SuscripcionVencidaScreen`).
+- [x] **T4.4:** Construir pantalla principal `CobroRapidoScreen` (registro en 3 toques: monto, tipo contado/crédito, método SINPE/efectivo).
+- [x] **T4.5:** Construir `ClientesFiadosScreen` y modal de abono rápido + comprobante compartible por WhatsApp.
+- [x] **T4.6:** Construir `DashboardDuenoScreen` con métricas del día y total por cobrar (solo rol `dueno`).
+- [x] **T4.7:** Construir `GestionEmpleadosScreen` (solo rol `dueno`).
+- [x] **T4.8:** Construir `PanelMaestroScreen` (solo rol `superadmin`).
+- [x] **T4.9:** Corregir el flujo de sesión y validar perfiles activos con roles autorizados.
+- [x] **T4.10:** Persistir la sesión nativa con AsyncStorage y permitir cerrar sesión desde la navegación de cada rol.
+- [x] **T4.11:** Agregar protección síncrona anti-doble envío en formularios y un permiso configurable para que cajeros creen y editen clientes.
+
+## Bitácora de Estado (Actualizar tras cada tarea)
+- **Estado actual:** Fases 1, 2, 3 y 4 completadas; T4.1 a T4.10 completadas.
+- **Último archivo tocado:** `src/config/initializeFirebaseAuth.native.ts`
+- **T2.2:** Completada. Se agregaron formatos de colones enteros y fecha del día en zona `America/Costa_Rica`, más validaciones de abonos y límites de crédito.
+- **T2.3:** Completada. Se implementó autenticación, lectura de perfiles globales y creación de cajeros con instancia secundaria de Firebase Auth.
+- **T2.4:** Completada. Se implementó la gestión aislada por negocio de clientes activos y límites de crédito.
+- **T2.5:** Completada. Se implementaron ventas de contado, ventas a crédito y abonos mediante lotes atómicos, validando permisos, límites, saldos y resúmenes diarios desnormalizados.
+- **T2.6:** Completada. Se implementó la administración SuperAdmin para crear negocios y su dueño inicial mediante una instancia secundaria de Firebase Auth, y para activar o desactivar el interruptor maestro del negocio.
+- **T3.1:** Completada. Se añadieron `@firebase/rules-unit-testing`, Vitest y cuatro escenarios de seguridad; `npx.cmd tsc --noEmit` y `npx.cmd expo lint` pasan. La ejecución contra el emulador se completó en T3.2.
+- **T3.2:** Completada. `firebase emulators:exec --only firestore "npm run test:security"` finalizó con 4 de 4 tests aprobados; también pasan `npx.cmd tsc --noEmit` y `npx.cmd expo lint`.
+- **T4.1:** Completada. Se creó `AuthContext.tsx` con sesión Firebase reactiva, perfil global, rol, suscripción activa del negocio y cierre de sesión ante perfiles inválidos o inactivos; `App.tsx` quedó envuelto en `AuthProvider`.
+- **T4.2:** Completada. Se instalaron las dependencias de React Navigation compatibles con Expo SDK 58 y se implementaron rutas públicas, cajero, dueño, SuperAdmin y suscripción inactiva, montando `AppNavigator` dentro de `AuthProvider`.
+- **T4.3:** Completada. Se implementaron `LoginScreen` con correo, contraseña y errores amigables en español, y `SuscripcionVencidaScreen` con aviso de suspensión y cierre de sesión; ambas quedaron conectadas a `AppNavigator`.
+- **T4.4:** Completada. `CobroRapidoScreen` permite ventas de contado, ventas a crédito y abonos con Efectivo/SINPE, valida montos, saldo y límite de crédito, carga clientes activos al requerirlos y registra mediante `movimientosService`; se conectó para Cajero y Dueño.
+- **T4.5:** Completada. Se implementaron `ClientesScreen` y `DetalleClienteScreen` con búsqueda, indicador de deuda, creación/edición de clientes, historial de movimientos, abono rápido y recordatorio por WhatsApp; quedaron conectadas en `AppNavigator` para Cajero y Dueño. `npx.cmd tsc --noEmit` y `npx.cmd expo lint` pasan.
+- **T4.6:** Completada. `DashboardDuenoScreen` muestra ventas de contado, ventas a crédito y abonos del día desde `resumenes_diarios`, además de sumar los saldos actuales de los clientes del negocio (sin consultar `movimientos`). Es la pantalla inicial de Dueño y ofrece navegación a cobros y clientes. T4.7 queda separado para gestión de empleados.
+- **T4.7:** Completada. Se agregó gestión de cajeros del negocio: creación con Auth secundaria, listado acotado al `negocioId`, activación/desactivación, reglas Firestore que limitan cambios de perfil a `activo`, y acceso desde el resumen del Dueño. Se añadieron pruebas de seguridad específicas.
+- **T4.8:** Completada. `PanelMaestroScreen` consume `adminService` para listar comercios, crear negocios junto con su dueño inicial mediante Auth secundaria y alternar suscripciones. Se conectó exclusivamente al navegador `superadmin`; pasan `npx.cmd tsc --noEmit` y `npx.cmd expo lint`.
+- **T4.9:** Completada. Se agregó diagnóstico de la lectura de `usuarios_globales/{uid}` y sus motivos de rechazo; se preserva el perfil validado ante errores del listener y se admite únicamente `superadmin`, `dueno` y `cajero` activos. Pasan `npx.cmd tsc --noEmit` y `npx.cmd expo lint`.
+- **T4.10:** Completada. Se configuró la persistencia nativa de Firebase Auth mediante AsyncStorage y se agregó un botón accesible de cierre de sesión con confirmación para los tres roles.
+- **T4.11:** Completada. Se agregaron guards `useRef` y estados visuales de envío, además del permiso opt-in para gestión de clientes por cajeros en las reglas Firestore, servicios, gestión de empleados y navegación.

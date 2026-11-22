@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function getUserData() {
+      return get(/databases/$(database)/documents/usuarios_globales/$(request.auth.uid)).data;
+    }
+    function isSuperAdmin() {
+      return isSignedIn() && getUserData().rol == 'superadmin' && getUserData().activo == true;
+    }
+    function belongsToBusiness(negocioId) {
+      let user = getUserData();
+      return isSignedIn() && user.activo == true && user.negocioId == negocioId;
+    }
+    function isBusinessOwner(negocioId) {
+      return belongsToBusiness(negocioId) && getUserData().rol == 'dueno';
+    }
+    function canManageClients(negocioId) {
+      return isBusinessOwner(negocioId) || (
+        belongsToBusiness(negocioId) &&
+        getUserData().rol == 'cajero' &&
+        get(/databases/$(database)/documents/negocios/$(negocioId)).data.cajerosPuedenGestionarClientes == true
+      );
+    }
+    function isBusinessSubscriptionActive(negocioId) {
+      return get(/databases/$(database)/documents/negocios/$(negocioId)).data.activo == true;
+    }
+
+    match /usuarios_globales/{userId} {
+      allow read: if isSignedIn() && (
+        request.auth.uid == userId ||
+        isSuperAdmin() ||
+        (
+          resource.data.negocioId != null &&
+          isBusinessOwner(resource.data.negocioId) &&
+          isBusinessSubscriptionActive(resource.data.negocioId)
+        )
+      );
+      allow create: if isSuperAdmin() || (
+        request.resource.data.negocioId != null &&
+        isBusinessOwner(request.resource.data.negocioId) &&
+        isBusinessSubscriptionActive(request.resource.data.negocioId) &&
+        request.resource.data.rol == 'cajero'
+      );
+      allow update: if isSuperAdmin() || (
+        resource.data.negocioId != null &&
+        isBusinessOwner(resource.data.negocioId) &&
+        isBusinessSubscriptionActive(resource.data.negocioId) &&
+        resource.data.rol == 'cajero' &&
+        request.resource.data.rol == 'cajero' &&
+        request.resource.data.negocioId == resource.data.negocioId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['activo']) &&
+        request.resource.data.activo is bool
+      );
+      allow delete: if isSuperAdmin();
+    }
+
+    match /negocios/{negocioId} {
+      allow read: if isSuperAdmin() || belongsToBusiness(negocioId);
+      allow create, delete: if isSuperAdmin();
+      allow update: if isSuperAdmin() || (
+        isBusinessOwner(negocioId) &&
+        isBusinessSubscriptionActive(negocioId) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cajerosPuedenGestionarClientes']) &&
+        request.resource.data.cajerosPuedenGestionarClientes is bool
+      );
+
+      match /clientes/{clienteId} {
+        allow read: if isSuperAdmin() || (belongsToBusiness(negocioId) && isBusinessSubscriptionActive(negocioId));
+        allow create: if isSuperAdmin() || (
+          canManageClients(negocioId) &&
+          isBusinessSubscriptionActive(negocioId) &&
+          request.resource.data.saldoActual >= 0 &&
+          request.resource.data.limiteCredito >= 0
+        );
+        allow update: if isSuperAdmin() || (
+          canManageClients(negocioId) &&
+          isBusinessSubscriptionActive(negocioId) &&
+          request.resource.data.saldoActual >= 0 &&
+          request.resource.data.limiteCredito >= 0
+        );
+        allow delete: if isSuperAdmin() || (
+          isBusinessOwner(negocioId) &&
+          isBusinessSubscriptionActive(negocioId) &&
+          resource.data.saldoActual == 0
+        );
+      }
+
+      match /movimientos/{movimientoId} {
+        allow read: if isSuperAdmin() || (belongsToBusiness(negocioId) && isBusinessSubscriptionActive(negocioId));
+        allow create: if isSuperAdmin() || (
+          belongsToBusiness(negocioId) &&
+          isBusinessSubscriptionActive(negocioId) &&
+          request.resource.data.monto > 0 &&
+          request.resource.data.creadoPorUid == request.auth.uid
+        );
+        allow update, delete: if isSuperAdmin();
+      }
+
+      match /resumenes_diarios/{fechaId} {
+        allow read: if isSuperAdmin() || (belongsToBusiness(negocioId) && isBusinessSubscriptionActive(negocioId));
+        allow create, update: if isSuperAdmin() || (
+          belongsToBusiness(negocioId) &&
+          isBusinessSubscriptionActive(negocioId)
+        );
+        allow delete: if isSuperAdmin();
+      }
+    }
+  }
+}
