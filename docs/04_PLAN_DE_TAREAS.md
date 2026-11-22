@@ -32,10 +32,11 @@
 - [x] **T4.9:** Corregir el flujo de sesión y validar perfiles activos con roles autorizados.
 - [x] **T4.10:** Persistir la sesión nativa con AsyncStorage y permitir cerrar sesión desde la navegación de cada rol.
 - [x] **T4.11:** Agregar protección síncrona anti-doble envío en formularios y un permiso configurable para que cajeros creen y editen clientes.
+- [x] **T4.12:** Usar confirmación y alertas compatibles con web y móvil al cerrar sesión.
 
 ## Bitácora de Estado (Actualizar tras cada tarea)
-- **Estado actual:** Fases 1, 2, 3 y 4 completadas; T4.1 a T4.10 completadas.
-- **Último archivo tocado:** `src/config/initializeFirebaseAuth.native.ts`
+- **Estado actual:** Fases 1, 2, 3 y 4 completadas; T4.1 a T4.12 completadas.
+- **Último archivo tocado:** `src/navigation/AppNavigator.tsx`
 - **T2.2:** Completada. Se agregaron formatos de colones enteros y fecha del día en zona `America/Costa_Rica`, más validaciones de abonos y límites de crédito.
 - **T2.3:** Completada. Se implementó autenticación, lectura de perfiles globales y creación de cajeros con instancia secundaria de Firebase Auth.
 - **T2.4:** Completada. Se implementó la gestión aislada por negocio de clientes activos y límites de crédito.
@@ -54,5 +55,6 @@
 - **T4.9:** Completada. Se agregó diagnóstico de la lectura de `usuarios_globales/{uid}` y sus motivos de rechazo; se preserva el perfil validado ante errores del listener y se admite únicamente `superadmin`, `dueno` y `cajero` activos. Pasan `npx.cmd tsc --noEmit` y `npx.cmd expo lint`.
 - **T4.10:** Completada. Se configuró la persistencia nativa de Firebase Auth mediante AsyncStorage y se agregó un botón accesible de cierre de sesión con confirmación para los tres roles.
 - **T4.11:** Completada. Se agregaron guards `useRef` y estados visuales de envío, además del permiso opt-in para gestión de clientes por cajeros en las reglas Firestore, servicios, gestión de empleados y navegación.
+- **T4.12:** Completada. El cierre de sesión usa `window.confirm` y `window.alert` solo en Web cuando están disponibles; Android/iOS y Web sin esas APIs usan `Alert.alert`. Pasan `npx.cmd tsc --noEmit` y `npx.cmd expo lint`.
 - **T4.1/T4.7 (plan de pruebas):** Completadas. Se fijaron duraciones contractuales de 7/30/365 días naturales con vencimiento al fin del día UTC-6, y AuthContext/reglas bloquean negocios vencidos aun con `activo: true`; se agregaron pruebas de reglas para clientes, movimientos y resúmenes diarios.
 - **T4.1 (vencimiento en sesión):** Corregido el refresco del reloj al recibir snapshots de negocio y se verificó el bloqueo en sesiones abiertas tanto ante cambios de Firestore como al cruzar el vencimiento con el reloj del navegador.

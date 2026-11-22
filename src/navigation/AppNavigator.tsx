@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -45,7 +46,10 @@ function LogoutButton() {
     void logout().catch((error: unknown) => {
       const message =
         error instanceof Error ? error.message : 'Inténtelo de nuevo.';
-      if (typeof window !== 'undefined') {
+      if (
+        Platform.OS === 'web' &&
+        typeof window.alert === 'function'
+      ) {
         window.alert(`No se pudo cerrar sesión.\n\n${message}`);
       } else {
         Alert.alert('No se pudo cerrar sesión', message);
@@ -54,7 +58,10 @@ function LogoutButton() {
   }
 
   function confirmarCierreSesion() {
-    if (typeof window !== 'undefined') {
+    if (
+      Platform.OS === 'web' &&
+      typeof window.confirm === 'function'
+    ) {
       if (window.confirm('Cerrar sesión\n\n¿Desea salir de su cuenta?')) {
         cerrarSesion();
       }
