@@ -11,6 +11,7 @@ interface SelectorOpcionesProps<T extends string> {
   valor: T;
   onChange: (value: T) => void;
   disabled?: boolean;
+  testID?: string;
 }
 
 export default function SelectorOpciones<T extends string>({
@@ -19,6 +20,7 @@ export default function SelectorOpciones<T extends string>({
   valor,
   onChange,
   disabled = false,
+  testID,
 }: SelectorOpcionesProps<T>) {
   return (
     <View style={styles.field}>
@@ -38,6 +40,7 @@ export default function SelectorOpciones<T extends string>({
                 seleccionado && styles.selected,
                 disabled && styles.disabled,
               ]}
+              testID={testID ? `${testID}-${opcion.value}` : undefined}
             >
               <Text style={[styles.optionText, seleccionado && styles.selectedText]}>
                 {opcion.label}

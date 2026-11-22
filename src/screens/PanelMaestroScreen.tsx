@@ -17,6 +17,11 @@ import type { Negocio } from '../types/models';
 import CrearNegocioModal from './CrearNegocioModal';
 import { styles } from './PanelMaestroScreen.styles';
 
+const testIDs = {
+  create: 'master-create-business',
+  subscription: (id: string) => `business-subscription-${id}`,
+};
+
 export default function PanelMaestroScreen() {
   const [negocios, setNegocios] = useState<Negocio[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -76,6 +81,7 @@ export default function PanelMaestroScreen() {
               setModal(true);
             }}
             style={styles.add}
+            testID={testIDs.create}
           >
             <Text style={styles.addText}>Crear negocio</Text>
           </Pressable>
@@ -111,6 +117,7 @@ export default function PanelMaestroScreen() {
                 !item.activo && styles.toggleOn,
                 negocioActualizando === item.id && styles.toggleDisabled,
               ]}
+              testID={testIDs.subscription(item.id)}
             >
               <Text style={styles.toggleText}>
                 {item.activo ? 'Desactivar suscripción' : 'Activar suscripción'}

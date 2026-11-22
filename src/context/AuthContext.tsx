@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type PropsWithChildren,
 } from 'react';
@@ -38,6 +39,26 @@ export function AuthProvider({ children }: PropsWithChildren): React.ReactNode {
   const [usuario, setUsuario] = useState<UsuarioGlobal | null>(null);
   const [negocio, setNegocio] = useState<Negocio | null>(null);
   const [loading, setLoading] = useState(true);
+  const [ahora, setAhora] = useState(() => Date.now());
+  const loginInProgressRef = useRef(false);
+
+  useEffect(() => {
+    if (
+      negocio?.activo !== true ||
+      negocio.fechaVencimiento <= Date.now()
+    ) {
+      return;
+    }
+
+    const timeout = setTimeout(
+      () => setAhora(Date.now()),
+      Math.min(
+        Math.max(1, negocio.fechaVencimiento - Date.now() + 1),
+        2_147_483_647,
+      ),
+    );
+    return () => clearTimeout(timeout);
+  }, [negocio, ahora]);
 
   useEffect(() => {
     let unsubscribePerfil: (() => void) | undefined;
@@ -69,7 +90,7 @@ export function AuthProvider({ children }: PropsWithChildren): React.ReactNode {
 
       setUsuario(null);
       setNegocio(null);
-      setLoading(true);
+      if (!loginInProgressRef.current) setLoading(true);
       const usuarioRef = doc(db, 'usuarios_globales', currentUser.uid);
       unsubscribePerfil = onSnapshot(
         usuarioRef,
@@ -98,6 +119,7 @@ export function AuthProvider({ children }: PropsWithChildren): React.ReactNode {
             return;
           }
 
+          if (loginInProgressRef.current) setLoading(true);
           setUsuario(perfilActualizado);
           unsubscribeNegocio?.();
           unsubscribeNegocio = undefined;
@@ -124,6 +146,7 @@ export function AuthProvider({ children }: PropsWithChildren): React.ReactNode {
                   ? (negocioSnapshot.data() as Negocio)
                   : null,
               );
+              setAhora(Date.now());
               setLoading(false);
             },
             (error) => {
@@ -149,14 +172,21 @@ export function AuthProvider({ children }: PropsWithChildren): React.ReactNode {
 
   const iniciarSesion = useCallback(
     async (email: string, password: string): Promise<UsuarioGlobal> => {
-      const perfil = await login(email, password);
-      setFirebaseUser(auth.currentUser);
-      setUsuario(perfil);
-      if (perfil.rol === 'superadmin') {
-        setNegocio(null);
-        setLoading(false);
+      loginInProgressRef.current = true;
+      try {
+        const perfil = await login(email, password);
+        setFirebaseUser(auth.currentUser);
+        setUsuario(perfil);
+        if (perfil.rol === 'superadmin') {
+          setNegocio(null);
+          setLoading(false);
+        } else {
+          setLoading(true);
+        }
+        return perfil;
+      } finally {
+        loginInProgressRef.current = false;
       }
-      return perfil;
     },
     [],
   );
@@ -165,7 +195,8 @@ export function AuthProvider({ children }: PropsWithChildren): React.ReactNode {
     const negocioActivo =
       usuario?.rol === 'superadmin'
         ? usuario.activo
-        : negocio?.activo === true;
+        : negocio?.activo === true &&
+          negocio.fechaVencimiento >= ahora;
 
     return {
       firebaseUser,
@@ -184,7 +215,7 @@ export function AuthProvider({ children }: PropsWithChildren): React.ReactNode {
       cerrarSesion: logout,
       logout,
     };
-  }, [firebaseUser, usuario, negocio, loading, iniciarSesion]);
+  }, [firebaseUser, usuario, negocio, loading, iniciarSesion, ahora]);
 
   return <AuthContext.Provider value={contexto}>{children}</AuthContext.Provider>;
 }

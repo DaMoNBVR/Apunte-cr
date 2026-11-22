@@ -41,21 +41,29 @@ const SuperAdminStack = createNativeStackNavigator<SuperAdminRoutes>();
 function LogoutButton() {
   const { logout } = useAuth();
 
+  function cerrarSesion() {
+    void logout().catch((error: unknown) => {
+      const message =
+        error instanceof Error ? error.message : 'Inténtelo de nuevo.';
+      if (typeof window !== 'undefined') {
+        window.alert(`No se pudo cerrar sesión.\n\n${message}`);
+      } else {
+        Alert.alert('No se pudo cerrar sesión', message);
+      }
+    });
+  }
+
   function confirmarCierreSesion() {
+    if (typeof window !== 'undefined') {
+      if (window.confirm('Cerrar sesión\n\n¿Desea salir de su cuenta?')) {
+        cerrarSesion();
+      }
+      return;
+    }
+
     Alert.alert('Cerrar sesión', '¿Desea salir de su cuenta?', [
       { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Cerrar sesión',
-        style: 'destructive',
-        onPress: () => {
-          void logout().catch((error: unknown) => {
-            Alert.alert(
-              'No se pudo cerrar sesión',
-              error instanceof Error ? error.message : 'Inténtelo de nuevo.',
-            );
-          });
-        },
-      },
+      { text: 'Cerrar sesión', style: 'destructive', onPress: cerrarSesion },
     ]);
   }
 

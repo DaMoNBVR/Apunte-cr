@@ -15,6 +15,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
 import { obtenerMensajeErrorLogin } from '../utils/authErrors';
 
+const testIDs = {
+  email: 'login-email',
+  password: 'login-password',
+  submit: 'login-submit',
+  error: 'login-error',
+};
+
 export default function LoginScreen() {
   const { iniciarSesion } = useAuth();
   const passwordInput = useRef<TextInputInstance>(null);
@@ -30,7 +37,7 @@ export default function LoginScreen() {
       setError('Ingrese su correo electrónico.');
       return;
     }
-    if (!password) {
+    if (!password.trim()) {
       setError('Ingrese su contraseña.');
       return;
     }
@@ -77,6 +84,7 @@ export default function LoginScreen() {
               placeholder="nombre@comercio.com"
               returnKeyType="next"
               style={styles.input}
+              testID={testIDs.email}
               value={email}
             />
 
@@ -92,11 +100,12 @@ export default function LoginScreen() {
               returnKeyType="go"
               secureTextEntry
               style={styles.input}
+              testID={testIDs.password}
               value={password}
             />
 
             {error ? (
-              <Text accessibilityRole="alert" style={styles.error}>
+              <Text accessibilityRole="alert" style={styles.error} testID={testIDs.error}>
                 {error}
               </Text>
             ) : null}
@@ -109,6 +118,7 @@ export default function LoginScreen() {
                 styles.button,
                 (pressed || enviando) && styles.buttonDimmed,
               ]}
+              testID={testIDs.submit}
             >
               {enviando ? (
                 <ActivityIndicator color="#FFFFFF" />

@@ -10,6 +10,14 @@ import {
 import { crearCajero } from '../services/authService';
 import { styles } from './GestionEmpleadosScreen.styles';
 
+const testIDs = {
+  name: 'cashier-name',
+  email: 'cashier-email',
+  password: 'cashier-password',
+  cancel: 'cashier-cancel',
+  save: 'cashier-save',
+};
+
 interface Props {
   negocioId: string | null;
   visible: boolean;
@@ -76,6 +84,7 @@ export default function CrearCajeroModal({
             onChangeText={setNombre}
             placeholder="Nombre"
             style={styles.input}
+            testID={testIDs.name}
             value={nombre}
           />
           <TextInput
@@ -86,6 +95,7 @@ export default function CrearCajeroModal({
             onChangeText={setEmail}
             placeholder="Correo electrónico"
             style={styles.input}
+            testID={testIDs.email}
             value={email}
           />
           <TextInput
@@ -95,6 +105,7 @@ export default function CrearCajeroModal({
             placeholder="Contraseña (mínimo 6 caracteres)"
             secureTextEntry
             style={styles.input}
+            testID={testIDs.password}
             value={password}
           />
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
@@ -104,6 +115,7 @@ export default function CrearCajeroModal({
               disabled={guardando}
               onPress={cerrar}
               style={styles.cancel}
+              testID={testIDs.cancel}
             >
               <Text style={styles.cancelText}>Cancelar</Text>
             </Pressable>
@@ -112,6 +124,7 @@ export default function CrearCajeroModal({
               disabled={guardando}
               onPress={() => void guardar()}
               style={styles.save}
+              testID={testIDs.save}
             >
               {guardando ? (
                 <ActivityIndicator color="#FFFFFF" />

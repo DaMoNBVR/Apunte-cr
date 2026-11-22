@@ -13,9 +13,21 @@ import {
   type DatosNuevoNegocio,
 } from '../services/adminService';
 import type { Negocio } from '../types/models';
-import { fechaPorDefecto, timestampFinDia } from './negocioFormUtils';
+import { fechaBasePorDefecto } from './negocioFormUtils';
 import OpcionNegocio from './OpcionNegocio';
 import { styles } from './PanelMaestroScreen.styles';
+import SelectorPlanNegocio from './SelectorPlanNegocio';
+
+const testIDs = {
+  businessName: 'business-name',
+  expiration: 'business-expiration',
+  ownerName: 'business-owner-name',
+  ownerEmail: 'business-owner-email',
+  ownerPassword: 'business-owner-password',
+  cancel: 'business-cancel',
+  save: 'business-save',
+};
+
 interface Props {
   visible: boolean;
   onClose: () => void;
@@ -29,16 +41,11 @@ const tiposNegocio: { value: Negocio['tipoNegocio']; label: string }[] = [
   { value: 'otro', label: 'Otro' },
 ];
 
-const planes: { value: Negocio['plan']; label: string }[] = [
-  { value: 'prueba', label: 'Prueba' },
-  { value: 'mensual', label: 'Mensual' },
-  { value: 'anual', label: 'Anual' },
-];
 export default function CrearNegocioModal({ visible, onClose, onCreated }: Props) {
   const [nombreComercial, setNombreComercial] = useState('');
   const [tipoNegocio, setTipoNegocio] = useState<Negocio['tipoNegocio']>('soda');
   const [plan, setPlan] = useState<Negocio['plan']>('prueba');
-  const [fechaVencimiento, setFechaVencimiento] = useState(fechaPorDefecto);
+  const [fechaBase, setFechaBase] = useState(fechaBasePorDefecto);
   const [nombreDueno, setNombreDueno] = useState('');
   const [emailDueno, setEmailDueno] = useState('');
   const [passwordDueno, setPasswordDueno] = useState('');
@@ -61,7 +68,7 @@ export default function CrearNegocioModal({ visible, onClose, onCreated }: Props
         nombreComercial,
         tipoNegocio,
         plan,
-        fechaVencimiento: timestampFinDia(fechaVencimiento),
+        fechaBase,
         nombreDueno,
         emailDueno,
         passwordDueno,
@@ -70,7 +77,7 @@ export default function CrearNegocioModal({ visible, onClose, onCreated }: Props
       setNombreComercial('');
       setTipoNegocio('soda');
       setPlan('prueba');
-      setFechaVencimiento(fechaPorDefecto());
+      setFechaBase(fechaBasePorDefecto());
       setNombreDueno('');
       setEmailDueno('');
       setPasswordDueno('');
@@ -102,6 +109,7 @@ export default function CrearNegocioModal({ visible, onClose, onCreated }: Props
             onChangeText={setNombreComercial}
             placeholder="Nombre comercial"
             style={styles.input}
+            testID={testIDs.businessName}
             value={nombreComercial}
           />
           <Text style={styles.label}>Tipo de negocio</Text>
@@ -115,23 +123,14 @@ export default function CrearNegocioModal({ visible, onClose, onCreated }: Props
               />
             ))}
           </View>
-          <Text style={styles.label}>Plan</Text>
-          <View style={styles.options}>
-            {planes.map((opcion) => (
-              <OpcionNegocio
-                key={opcion.value}
-                label={opcion.label}
-                onPress={() => setPlan(opcion.value)}
-                selected={plan === opcion.value}
-              />
-            ))}
-          </View>
+          <SelectorPlanNegocio onChange={setPlan} plan={plan} />
           <TextInput
-            accessibilityLabel="Fecha de vencimiento"
-            onChangeText={setFechaVencimiento}
-            placeholder="Vencimiento AAAA-MM-DD"
+            accessibilityLabel="Fecha base del plan"
+            onChangeText={setFechaBase}
+            placeholder="Fecha base AAAA-MM-DD"
             style={styles.input}
-            value={fechaVencimiento}
+            testID={testIDs.expiration}
+            value={fechaBase}
           />
           <TextInput
             accessibilityLabel="Nombre del dueño"
@@ -139,6 +138,7 @@ export default function CrearNegocioModal({ visible, onClose, onCreated }: Props
             onChangeText={setNombreDueno}
             placeholder="Nombre del dueño"
             style={styles.input}
+            testID={testIDs.ownerName}
             value={nombreDueno}
           />
           <TextInput
@@ -149,6 +149,7 @@ export default function CrearNegocioModal({ visible, onClose, onCreated }: Props
             onChangeText={setEmailDueno}
             placeholder="Correo del dueño"
             style={styles.input}
+            testID={testIDs.ownerEmail}
             value={emailDueno}
           />
           <TextInput
@@ -158,6 +159,7 @@ export default function CrearNegocioModal({ visible, onClose, onCreated }: Props
             placeholder="Contraseña (mínimo 6 caracteres)"
             secureTextEntry
             style={styles.input}
+            testID={testIDs.ownerPassword}
             value={passwordDueno}
           />
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
@@ -167,6 +169,7 @@ export default function CrearNegocioModal({ visible, onClose, onCreated }: Props
               disabled={guardando}
               onPress={cerrar}
               style={styles.cancel}
+              testID={testIDs.cancel}
             >
               <Text style={styles.cancelText}>Cancelar</Text>
             </Pressable>
@@ -175,6 +178,7 @@ export default function CrearNegocioModal({ visible, onClose, onCreated }: Props
               disabled={guardando}
               onPress={() => void guardar()}
               style={styles.save}
+              testID={testIDs.save}
             >
               {guardando ? (
                 <ActivityIndicator color="#FFFFFF" />

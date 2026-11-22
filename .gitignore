@@ -31,6 +31,8 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
+.env.*
 .env*.local
 
 # typescript
@@ -40,5 +42,11 @@ yarn-error.*
 /ios
 /android
 
-.env
-.env.*
+# tests & emulators
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

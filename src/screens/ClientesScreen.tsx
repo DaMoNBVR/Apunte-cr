@@ -20,6 +20,17 @@ import {
 import type { Cliente } from '../types/models';
 import { formatearColones } from '../utils/formatters';
 
+const testIDs = {
+  search: 'clients-search',
+  create: 'clients-create',
+  name: 'client-name',
+  phone: 'client-phone',
+  limit: 'client-credit-limit',
+  save: 'client-save',
+  cancel: 'client-cancel',
+  detail: (id: string) => `client-detail-${id}`,
+};
+
 type Props = NativeStackScreenProps<
   {
     ClientesFiados: undefined;
@@ -149,12 +160,14 @@ export default function ClientesScreen({ navigation }: Props) {
           onChangeText={setBusqueda}
           placeholder="Buscar por nombre"
           style={styles.search}
+          testID={testIDs.search}
           value={busqueda}
         />
         <Pressable
           accessibilityRole="button"
           onPress={() => abrirFormulario()}
           style={styles.add}
+          testID={testIDs.create}
         >
           <Text style={styles.addText}>Nuevo</Text>
         </Pressable>
@@ -175,6 +188,7 @@ export default function ClientesScreen({ navigation }: Props) {
                 navigation.navigate('DetalleCliente', { clienteId: item.id })
               }
               style={styles.card}
+              testID={testIDs.detail(item.id)}
             >
               <View style={styles.cardRow}>
                 <View style={{ flex: 1 }}>
@@ -221,6 +235,7 @@ export default function ClientesScreen({ navigation }: Props) {
               onChangeText={setNombre}
               placeholder="Nombre"
               style={styles.input}
+              testID={testIDs.name}
               value={nombre}
             />
             <TextInput
@@ -229,6 +244,7 @@ export default function ClientesScreen({ navigation }: Props) {
               onChangeText={setTelefono}
               placeholder="Teléfono"
               style={styles.input}
+              testID={testIDs.phone}
               value={telefono}
             />
             <TextInput
@@ -237,6 +253,7 @@ export default function ClientesScreen({ navigation }: Props) {
               onChangeText={setLimite}
               placeholder="Límite de crédito"
               style={styles.input}
+              testID={testIDs.limit}
               value={limite}
             />
             {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -246,6 +263,7 @@ export default function ClientesScreen({ navigation }: Props) {
                 disabled={guardando}
                 onPress={() => setModal(false)}
                 style={styles.cancel}
+                testID={testIDs.cancel}
               >
                 <Text style={styles.cancelText}>Cancelar</Text>
               </Pressable>
@@ -254,6 +272,7 @@ export default function ClientesScreen({ navigation }: Props) {
                 disabled={guardando}
                 onPress={guardar}
                 style={styles.save}
+                testID={testIDs.save}
               >
                 {guardando ? (
                   <ActivityIndicator color="#FFFFFF" />

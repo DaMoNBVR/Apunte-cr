@@ -12,6 +12,14 @@ import type { Cliente, Movimiento } from '../types/models';
 import { formatearColones } from '../utils/formatters';
 import styles from './CobroRapidoForm.styles';
 
+const testIDs = {
+  amount: 'payment-amount',
+  operation: 'payment-operation',
+  method: 'payment-method',
+  retry: 'payment-retry',
+  submit: 'payment-submit',
+};
+
 type TipoOperacion = Movimiento['tipo'];
 type MetodoPago = 'efectivo' | 'sinpe';
 
@@ -92,6 +100,7 @@ export default function CobroRapidoForm({
           label="Tipo de operación"
           onChange={onTipoChange}
           opciones={tiposOperacion}
+          testID={testIDs.operation}
           valor={tipo}
         />
 
@@ -104,7 +113,11 @@ export default function CobroRapidoForm({
           ) : errorClientes ? (
             <View style={styles.loadError}>
               <Text style={styles.error}>{errorClientes}</Text>
-              <Pressable accessibilityRole="button" onPress={onRetry}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={onRetry}
+                testID={testIDs.retry}
+              >
                 <Text style={styles.retry}>Reintentar</Text>
               </Pressable>
             </View>
@@ -129,6 +142,7 @@ export default function CobroRapidoForm({
             onChangeText={onMontoChange}
             placeholder="0"
             style={styles.input}
+            testID={testIDs.amount}
             value={monto}
           />
         </View>
@@ -144,6 +158,7 @@ export default function CobroRapidoForm({
             label="Método de pago"
             onChange={onMetodoPagoChange}
             opciones={metodosPago}
+            testID={testIDs.method}
             valor={metodoPago}
           />
         ) : null}
@@ -159,6 +174,7 @@ export default function CobroRapidoForm({
             styles.button,
             (pressed || enviando || bloqueadoPorClientes) && styles.buttonDimmed,
           ]}
+          testID={testIDs.submit}
         >
           {enviando ? (
             <ActivityIndicator color="#FFFFFF" />

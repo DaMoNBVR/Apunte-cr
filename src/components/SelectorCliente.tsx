@@ -11,6 +11,12 @@ import type { Cliente } from '../types/models';
 import { formatearColones } from '../utils/formatters';
 import styles from './SelectorCliente.styles';
 
+const testIDs = {
+  selector: 'payment-client-select',
+  search: 'payment-client-search',
+  option: (id: string) => `payment-client-option-${id}`,
+};
+
 type OperacionCliente = 'venta_credito' | 'abono';
 
 interface SelectorClienteProps {
@@ -64,6 +70,7 @@ export default function SelectorCliente({
         disabled={disabled || elegibles.length === 0}
         onPress={() => setModalAbierto(true)}
         style={[styles.select, (disabled || elegibles.length === 0) && styles.disabled]}
+        testID={testIDs.selector}
       >
         <Text style={seleccionado ? styles.selectedText : styles.placeholder}>
           {seleccionado?.nombre ??
@@ -99,6 +106,7 @@ export default function SelectorCliente({
               onChangeText={setBusqueda}
               placeholder="Buscar por nombre"
               style={styles.search}
+              testID={testIDs.search}
               value={busqueda}
             />
             <FlatList
@@ -113,6 +121,7 @@ export default function SelectorCliente({
                   accessibilityRole="button"
                   onPress={() => seleccionar(item)}
                   style={styles.customer}
+                  testID={testIDs.option(item.id)}
                 >
                   <Text style={styles.customerName}>{item.nombre}</Text>
                   <Text style={styles.customerBalance}>

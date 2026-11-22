@@ -16,6 +16,7 @@ import {
 import { Platform } from 'react-native';
 import { auth, db, firebaseApp } from '../config/firebase';
 import type { Negocio, UsuarioGlobal } from '../types/models';
+import { fechaVencimientoPorPlan } from '../utils/planes';
 
 type TipoNegocio = Negocio['tipoNegocio'];
 type PlanNegocio = Negocio['plan'];
@@ -24,7 +25,7 @@ export interface DatosNuevoNegocio {
   nombreComercial: string;
   tipoNegocio: TipoNegocio;
   plan: PlanNegocio;
-  fechaVencimiento: number;
+  fechaBase: string;
   nombreDueno: string;
   emailDueno: string;
   passwordDueno: string;
@@ -55,7 +56,7 @@ export async function listarNegocios(): Promise<Negocio[]> {
     .sort((a, b) => a.nombreComercial.localeCompare(b.nombreComercial));
 }
 
-function validarDatosNegocio(datos: DatosNuevoNegocio): void {
+function validarDatosNegocio(datos: DatosNuevoNegocio): number {
   if (!datos.nombreComercial.trim()) {
     throw new Error('El nombre comercial es obligatorio.');
   }
@@ -68,9 +69,7 @@ function validarDatosNegocio(datos: DatosNuevoNegocio): void {
   if (datos.passwordDueno.length < 6) {
     throw new Error('La contraseña debe tener al menos 6 caracteres.');
   }
-  if (!Number.isSafeInteger(datos.fechaVencimiento) || datos.fechaVencimiento <= 0) {
-    throw new Error('La fecha de vencimiento debe ser un timestamp válido.');
-  }
+  return fechaVencimientoPorPlan(datos.fechaBase, datos.plan);
 }
 
 async function crearDuenoInicial(
@@ -115,7 +114,7 @@ export async function crearNegocioConDueno(
   datos: DatosNuevoNegocio,
 ): Promise<{ negocio: Negocio; dueno: UsuarioGlobal }> {
   await validarSuperAdmin();
-  validarDatosNegocio(datos);
+  const fechaVencimiento = validarDatosNegocio(datos);
 
   const negocioRef = doc(collection(db, 'negocios'));
   const dueno = await crearDuenoInicial(
@@ -131,7 +130,7 @@ export async function crearNegocioConDueno(
     activo: true,
     cajerosPuedenGestionarClientes: false,
     plan: datos.plan,
-    fechaVencimiento: datos.fechaVencimiento,
+    fechaVencimiento,
     creadoEn: Date.now(),
   };
 
@@ -147,7 +146,7 @@ export async function crearNegocio(
   nombreComercial: string,
   tipoNegocio: TipoNegocio,
   plan: PlanNegocio,
-  fechaVencimiento: number,
+  fechaBase: string,
   nombreDueno: string,
   emailDueno: string,
   passwordDueno: string,
@@ -156,7 +155,7 @@ export async function crearNegocio(
     nombreComercial,
     tipoNegocio,
     plan,
-    fechaVencimiento,
+    fechaBase,
     nombreDueno,
     emailDueno,
     passwordDueno,

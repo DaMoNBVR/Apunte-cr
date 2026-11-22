@@ -25,7 +25,9 @@ service cloud.firestore {
       );
     }
     function isBusinessSubscriptionActive(negocioId) {
-      return get(/databases/$(database)/documents/negocios/$(negocioId)).data.activo == true;
+      let negocio = get(/databases/$(database)/documents/negocios/$(negocioId)).data;
+      return negocio.activo == true &&
+        request.time.toMillis() <= negocio.fechaVencimiento;
     }
 
     match /usuarios_globales/{userId} {

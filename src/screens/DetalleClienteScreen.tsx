@@ -21,6 +21,11 @@ import {
 import type { Cliente, Movimiento } from '../types/models';
 import { formatearColones } from '../utils/formatters';
 
+const testIDs = {
+  paymentAmount: 'client-payment-amount',
+  paymentSave: 'client-payment-save',
+};
+
 type Props = NativeStackScreenProps<
   { DetalleCliente: { clienteId: string } },
   'DetalleCliente'
@@ -243,6 +248,7 @@ export default function DetalleClienteScreen({ route }: Props) {
               onChangeText={setMonto}
               placeholder="Monto en colones"
               style={styles.input}
+              testID={testIDs.paymentAmount}
               value={monto}
             />
             <View style={styles.methodRow}>
@@ -269,6 +275,7 @@ export default function DetalleClienteScreen({ route }: Props) {
               disabled={guardandoAbono}
               onPress={registrarAbonoRapido}
               style={styles.save}
+              testID={testIDs.paymentSave}
             >
               {guardandoAbono ? (
                 <ActivityIndicator color="#FFFFFF" />

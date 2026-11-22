@@ -20,6 +20,12 @@ import type { UsuarioGlobal } from '../types/models';
 import CrearCajeroModal from './CrearCajeroModal';
 import { styles } from './GestionEmpleadosScreen.styles';
 
+const testIDs = {
+  create: 'employees-create-cashier',
+  permission: 'employees-manage-clients-permission',
+  toggle: (uid: string) => `employee-toggle-${uid}`,
+};
+
 export default function GestionEmpleadosScreen() {
   const { usuario, negocio } = useAuth();
   const submittingRef = useRef(false);
@@ -117,6 +123,7 @@ export default function GestionEmpleadosScreen() {
               setModal(true);
             }}
             style={styles.add}
+            testID={testIDs.create}
           >
             <Text style={styles.addText}>Crear cajero</Text>
           </Pressable>
@@ -139,6 +146,7 @@ export default function GestionEmpleadosScreen() {
                     void cambiarPermisoGestionClientes(permitido)
                   }
                   trackColor={{ false: '#BCCCDC', true: '#087E75' }}
+                  testID={testIDs.permission}
                   value={negocio?.cajerosPuedenGestionarClientes === true}
                 />
               )}
@@ -166,6 +174,7 @@ export default function GestionEmpleadosScreen() {
                   !item.activo && styles.toggleOff,
                   empleadoEnCambio === item.uid && styles.toggleDisabled,
                 ]}
+                testID={testIDs.toggle(item.uid)}
               >
                 {empleadoEnCambio === item.uid ? (
                   <ActivityIndicator color="#FFFFFF" />
