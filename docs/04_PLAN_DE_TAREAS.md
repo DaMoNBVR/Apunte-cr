@@ -85,9 +85,10 @@
 - [x] **T7.2:** Ajustar EAS CLI, versión de Node para preview y configuración de dependencias opcionales en builds preview y production.
 
 - **T7.1:** Configurados `owner`, `slug`, identificador Android, versión y perfiles EAS; `extra.eas.projectId` permanece sin ID previo para inicializar un proyecto limpio. Pasan `npx.cmd tsc --noEmit` y `npx.cmd expo lint`. `npx.cmd expo-doctor` detecta dos problemas preexistentes y ajenos a esta configuración: `splash` no aceptado por el validador de esquema y falta `expo-font` como peer dependency.
-- **T7.2:** EAS CLI requiere `>= 13.0.0`, usa `appVersionSource: local`, y preview fija Node `22.23.2`; preview y production establecen `NPM_CONFIG_OPTIONAL=true`. Según la [documentación oficial de Expo Build](https://docs.expo.dev/build-reference/android-builds/), EAS ejecuta `npm install` de forma predeterminada, así que se conservó `package-lock.json` sin añadir hooks ni cambiar el gestor. El JSON y las validaciones TypeScript/lint pasan; no se ejecutaron Playwright ni emuladores.
+- **T7.2:** EAS CLI requiere `>= 13.0.0`, usa `appVersionSource: local`, y preview y production fijan Node `24.12.0`; ambos establecen `NPM_CONFIG_OPTIONAL=true`. El hook `eas-build-pre-install` elimina `package-lock.json` y ejecuta `npm install --no-audit --no-fund`. El JSON es válido; no se ejecutaron Playwright ni emuladores.
 
 ## Fase 8: Documentación del proyecto
 - [x] **T8.1:** Crear `README.md` con descripción, roles, stack, estructura, configuración, pruebas y despliegue, contrastado con los archivos del repositorio.
 
 - **T8.1:** Completada. README incluye comandos y conteos de pruebas existentes; se verificaron los enlaces Markdown y pasaron `npx.cmd tsc --noEmit` y `npx.cmd expo lint`. No se ejecutaron Playwright ni emuladores.
+- **Actualización T7.2:** Completada. Se actualizó Node a `24.12.0` en preview y production y se agregó `eas-build-pre-install`; `package.json` y `eas.json` se validaron como JSON. No se ejecutaron Playwright ni emuladores.
