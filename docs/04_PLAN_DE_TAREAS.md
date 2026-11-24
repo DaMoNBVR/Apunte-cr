@@ -84,3 +84,8 @@
 - [x] **T7.1:** Configurar identidad de Expo para `damoncr` y perfiles de compilación Android con EAS Build.
 
 - **T7.1:** Configurados `owner`, `slug`, identificador Android, versión y perfiles EAS; `extra.eas.projectId` permanece sin ID previo para inicializar un proyecto limpio. Pasan `npx.cmd tsc --noEmit` y `npx.cmd expo lint`. `npx.cmd expo-doctor` detecta dos problemas preexistentes y ajenos a esta configuración: `splash` no aceptado por el validador de esquema y falta `expo-font` como peer dependency.
+
+## Fase 8: Documentación del proyecto
+- [x] **T8.1:** Crear `README.md` con descripción, roles, stack, estructura, configuración, pruebas y despliegue, contrastado con los archivos del repositorio.
+
+- **T8.1:** Completada. README incluye comandos y conteos de pruebas existentes; se verificaron los enlaces Markdown y pasaron `npx.cmd tsc --noEmit` y `npx.cmd expo lint`. No se ejecutaron Playwright ni emuladores.
