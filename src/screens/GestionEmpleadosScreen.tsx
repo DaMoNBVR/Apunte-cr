@@ -2,16 +2,15 @@ import { useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  Modal,
   Pressable,
   RefreshControl,
-  Switch,
   Text,
-  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
+import { LinearGradient } from 'expo-linear-gradient';
+import { gradients } from '../theme/colors';
 import {
   alternarActivoEmpleado,
   actualizarPermisoGestionClientes,
@@ -20,13 +19,11 @@ import {
 import type { UsuarioGlobal } from '../types/models';
 import CrearCajeroModal from './CrearCajeroModal';
 import { styles } from './GestionEmpleadosScreen.styles';
+import ConfirmarDesactivacionModal from './ConfirmarDesactivacionModal';
+import EmpleadoListaItem from './EmpleadoListaItem';
+import EmpleadosHeader from './EmpleadosHeader';
 
-const testIDs = {
-  create: 'employees-create-cashier',
-  permission: 'employees-manage-clients-permission',
-  confirmDeactivate: 'employees-confirm-deactivate',
-  toggle: (uid: string) => `employee-toggle-${uid}`,
-};
+const testIDs = { create: 'employees-create-cashier' };
 
 export default function GestionEmpleadosScreen() {
   const { usuario, negocio } = useAuth();
@@ -34,20 +31,21 @@ export default function GestionEmpleadosScreen() {
   const negocioId = usuario?.negocioId ?? null;
   const [empleados, setEmpleados] = useState<UsuarioGlobal[]>([]);
   const [cargando, setCargando] = useState(true);
+  const [refrescando, setRefrescando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [modal, setModal] = useState(false);
   const [empleadoEnCambio, setEmpleadoEnCambio] = useState<string | null>(null);
   const [actualizandoPermiso, setActualizandoPermiso] = useState(false);
   const [empleadoPendiente, setEmpleadoPendiente] = useState<UsuarioGlobal | null>(null);
 
-  const cargar = useCallback(async () => {
+  const cargar = useCallback(async (refrescar = false) => {
     if (!negocioId) {
       setError('No se pudo identificar el negocio de esta cuenta.');
       setCargando(false);
       return;
     }
 
-    setCargando(true);
+    if (refrescar) setRefrescando(true);
     setError(null);
     try {
       setEmpleados(await listarEmpleados(negocioId));
@@ -55,6 +53,7 @@ export default function GestionEmpleadosScreen() {
       setError(loadError instanceof Error ? loadError.message : 'No se pudieron cargar los empleados.');
     } finally {
       setCargando(false);
+      if (refrescar) setRefrescando(false);
     }
   }, [negocioId]);
 
@@ -136,110 +135,44 @@ export default function GestionEmpleadosScreen() {
             style={styles.add}
             testID={testIDs.create}
           >
-            <Text style={styles.addText}>Crear cajero</Text>
+            <LinearGradient colors={gradients.primary} style={styles.addGradient}>
+              <Text style={styles.addText}>Crear cajero</Text>
+            </LinearGradient>
           </Pressable>
         }
         ListHeaderComponent={
-          <View>
-            <Text style={styles.heading}>Empleados</Text>
-            <Text style={styles.subtitle}>Cajeros de este negocio</Text>
-            <View style={styles.permissionRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.permissionLabel}>
-                  Permitir a empleados crear y editar clientes
-                </Text>
-                <Text style={styles.permissionDescription}>
-                  Los cajeros podrán registrar y modificar datos de clientes.
-                </Text>
-              </View>
-              {actualizandoPermiso ? (
-                <ActivityIndicator accessibilityLabel="Actualizando permiso" />
-              ) : (
-                <Switch
-                  accessibilityLabel="Permitir a empleados crear y editar clientes"
-                  disabled={!negocio || actualizandoPermiso}
-                  onValueChange={(permitido) =>
-                    void cambiarPermisoGestionClientes(permitido)
-                  }
-                  trackColor={{ false: '#BCCCDC', true: '#087E75' }}
-                  testID={testIDs.permission}
-                  value={negocio?.cajerosPuedenGestionarClientes === true}
-                />
-              )}
-            </View>
-            {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-          </View>
+          <EmpleadosHeader
+            actualizandoPermiso={actualizandoPermiso}
+            error={error}
+            negocio={negocio}
+            onPermissionChange={(permitido) =>
+              void cambiarPermisoGestionClientes(permitido)
+            }
+          />
         }
         refreshControl={
-          <RefreshControl onRefresh={() => void cargar()} refreshing={cargando} />
+          <RefreshControl
+            onRefresh={() => void cargar(true)}
+            refreshing={refrescando}
+          />
         }
         renderItem={({ item }) => (
-          <View style={styles.card}>
-            <View style={styles.row}>
-              <View>
-                <Text style={styles.employeeName}>{item.nombre}</Text>
-                <Text style={styles.employeeEmail}>{item.email}</Text>
-                <Text style={styles.status}>{item.activo ? 'Activo' : 'Inactivo'}</Text>
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                disabled={empleadoEnCambio !== null}
-                onPress={() => solicitarCambioEstado(item)}
-                style={[
-                  styles.toggle,
-                  !item.activo && styles.toggleOff,
-                  empleadoEnCambio === item.uid && styles.toggleDisabled,
-                ]}
-                testID={testIDs.toggle(item.uid)}
-              >
-                {empleadoEnCambio === item.uid ? (
-                  <ActivityIndicator color="#FFFFFF" />
-                ) : (
-                  <Text style={styles.toggleText}>
-                    {item.activo ? 'Desactivar' : 'Activar'}
-                  </Text>
-                )}
-              </Pressable>
-            </View>
-          </View>
+          <EmpleadoListaItem
+            empleado={item}
+            ocupado={empleadoEnCambio !== null}
+            onToggle={() => solicitarCambioEstado(item)}
+          />
         )}
       />
-      <Modal
-        animationType="fade"
-        onRequestClose={() => setEmpleadoPendiente(null)}
-        transparent
-        visible={empleadoPendiente !== null}
-      >
-        <View style={styles.overlay}>
-          <View style={styles.confirmModal}>
-            <Text style={styles.modalTitle}>Desactivar cajero</Text>
-            <Text style={styles.confirmText}>
-              ¿Desea desactivar a {empleadoPendiente?.nombre}? Ya no podrá iniciar sesión.
-            </Text>
-            <View style={styles.confirmActions}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setEmpleadoPendiente(null)}
-                style={styles.cancel}
-              >
-                <Text style={styles.cancelText}>Cancelar</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                testID={testIDs.confirmDeactivate}
-                onPress={() => {
-                  const empleado = empleadoPendiente;
-                  setEmpleadoPendiente(null);
-                  if (empleado) void cambiarEstado(empleado);
-                }}
-                style={styles.confirmButton}
-              >
-                <Text style={styles.saveText}>Desactivar</Text>
-              </Pressable>
-            </View>
-          </View>
-        </View>
-      </Modal>
+      <ConfirmarDesactivacionModal
+        empleado={empleadoPendiente}
+        onCancel={() => setEmpleadoPendiente(null)}
+        onConfirm={() => {
+          const empleado = empleadoPendiente;
+          setEmpleadoPendiente(null);
+          if (empleado) void cambiarEstado(empleado);
+        }}
+      />
       <CrearCajeroModal
         negocioId={negocioId}
         onClose={() => setModal(false)}

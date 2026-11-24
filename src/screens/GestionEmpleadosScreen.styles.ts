@@ -1,8 +1,10 @@
 import { StyleSheet } from 'react-native';
+import { colors } from '../theme/colors';
 
 export const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F3F6F8' },
+  safe: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1, padding: 16, paddingBottom: 28 },
+  headingRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   heading: { color: '#172B4D', fontSize: 24, fontWeight: '800' },
   subtitle: { marginTop: 4, marginBottom: 16, color: '#627D98' },
   permissionRow: {
@@ -23,13 +25,32 @@ export const styles = StyleSheet.create({
   card: {
     marginBottom: 10,
     padding: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
+    shadowColor: '#102A43',
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
   },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   employeeName: { color: '#172B4D', fontSize: 16, fontWeight: '700' },
   employeeEmail: { marginTop: 3, color: '#627D98' },
-  status: { marginTop: 5, color: '#52606D', fontSize: 13 },
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 5,
+    marginTop: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 16,
+  },
+  statusActive: { backgroundColor: '#E3F7F5' },
+  statusInactive: { backgroundColor: '#FFF1F0' },
+  status: { color: '#52606D', fontSize: 12, fontWeight: '700' },
   toggle: {
     minHeight: 40,
     justifyContent: 'center',
@@ -37,16 +58,22 @@ export const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: '#087E75',
   },
-  toggleOff: { backgroundColor: '#B42318' },
+  toggleDanger: { backgroundColor: '#B91C1C' },
+  toggleActivate: { backgroundColor: '#087E75' },
   toggleDisabled: { opacity: 0.6 },
   toggleText: { color: '#FFFFFF', fontWeight: '700' },
   add: {
     minHeight: 48,
-    justifyContent: 'center',
-    alignItems: 'center',
     marginTop: 8,
     borderRadius: 9,
-    backgroundColor: '#087E75',
+    overflow: 'hidden',
+  },
+  addGradient: {
+    flex: 1,
+    width: '100%',
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   addText: { color: '#FFFFFF', fontWeight: '700' },
   overlay: {
@@ -92,10 +119,15 @@ export const styles = StyleSheet.create({
   cancelText: { color: '#52606D', fontWeight: '700' },
   save: {
     minHeight: 44,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
+  saveGradient: {
+    minHeight: 44,
     justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: 18,
     borderRadius: 8,
-    backgroundColor: '#087E75',
   },
   saveText: { color: '#FFFFFF', fontWeight: '700' },
 });

@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   Text,
@@ -7,9 +8,12 @@ import {
   View,
 } from 'react-native';
 import SelectorCliente from './SelectorCliente';
-import SelectorOpciones, { type Opcion } from './SelectorOpciones';
+import SelectorOpciones from './SelectorOpciones';
 import type { Cliente, Movimiento } from '../types/models';
+import { metodosPago, tiposOperacion } from './cobroRapidoOpciones';
 import { formatearColones } from '../utils/formatters';
+import { gradients } from '../theme/colors';
+import { LinearGradient } from 'expo-linear-gradient';
 import styles from './CobroRapidoForm.styles';
 
 const testIDs = {
@@ -22,16 +26,6 @@ const testIDs = {
 
 type TipoOperacion = Movimiento['tipo'];
 type MetodoPago = 'efectivo' | 'sinpe';
-
-const tiposOperacion: Opcion<TipoOperacion>[] = [
-  { value: 'venta_contado', label: 'Contado' },
-  { value: 'venta_credito', label: 'Fiado' },
-  { value: 'abono', label: 'Abono' },
-];
-const metodosPago: Opcion<MetodoPago>[] = [
-  { value: 'efectivo', label: 'Efectivo' },
-  { value: 'sinpe', label: 'SINPE' },
-];
 
 interface CobroRapidoFormProps {
   clientes: Cliente[];
@@ -83,7 +77,14 @@ export default function CobroRapidoForm({
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.card}>
-        <Text style={styles.title}>Cobro rápido</Text>
+        <View style={styles.titleRow}>
+          <Image
+            accessibilityLabel="Isotipo ApunteCR"
+            source={require('../../assets/isotipo.png')}
+            style={styles.logo}
+          />
+          <Text style={styles.title}>Cobro rápido</Text>
+        </View>
         <Text style={styles.subtitle}>Registre una venta o reciba un abono.</Text>
         {onManageClients ? (
           <Pressable
@@ -176,17 +177,22 @@ export default function CobroRapidoForm({
           ]}
           testID={testIDs.submit}
         >
-          {enviando ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.buttonText}>
-              {tipo === 'venta_contado'
-                ? 'Registrar venta'
-                : tipo === 'venta_credito'
-                  ? 'Registrar fiado'
-                  : 'Registrar abono'}
-            </Text>
-          )}
+          <LinearGradient
+            colors={tipo === 'venta_credito' ? gradients.amber : gradients.primary}
+            style={styles.buttonGradient}
+          >
+            {enviando ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.buttonText}>
+                {tipo === 'venta_contado'
+                  ? 'Registrar venta'
+                  : tipo === 'venta_credito'
+                    ? 'Registrar fiado'
+                    : 'Registrar abono'}
+              </Text>
+            )}
+          </LinearGradient>
         </Pressable>
       </View>
     </ScrollView>

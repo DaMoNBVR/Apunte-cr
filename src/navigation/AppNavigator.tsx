@@ -2,14 +2,13 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {
   ActivityIndicator,
-  Alert,
-  Platform,
-  Pressable,
+  Image,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
+import LogoutButton from './LogoutButton';
+import { colors } from '../theme/colors';
 import LoginScreen from '../screens/LoginScreen';
 import SuscripcionVencidaScreen from '../screens/SuscripcionVencidaScreen';
 import CobroRapidoScreen from '../screens/CobroRapidoScreen';
@@ -39,58 +38,20 @@ const CashierStack = createNativeStackNavigator<CashierRoutes>();
 const OwnerStack = createNativeStackNavigator<OwnerRoutes>();
 const SuperAdminStack = createNativeStackNavigator<SuperAdminRoutes>();
 
-function LogoutButton() {
-  const { logout } = useAuth();
-
-  function cerrarSesion() {
-    void logout().catch((error: unknown) => {
-      const message =
-        error instanceof Error ? error.message : 'Inténtelo de nuevo.';
-      if (
-        Platform.OS === 'web' &&
-        typeof window.alert === 'function'
-      ) {
-        window.alert(`No se pudo cerrar sesión.\n\n${message}`);
-      } else {
-        Alert.alert('No se pudo cerrar sesión', message);
-      }
-    });
-  }
-
-  function confirmarCierreSesion() {
-    if (
-      Platform.OS === 'web' &&
-      typeof window.confirm === 'function'
-    ) {
-      if (window.confirm('Cerrar sesión\n\n¿Desea salir de su cuenta?')) {
-        cerrarSesion();
-      }
-      return;
-    }
-
-    Alert.alert('Cerrar sesión', '¿Desea salir de su cuenta?', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Cerrar sesión', style: 'destructive', onPress: cerrarSesion },
-    ]);
-  }
-
-  return (
-    <Pressable
-      accessibilityLabel="Cerrar sesión"
-      accessibilityRole="button"
-      hitSlop={8}
-      onPress={confirmarCierreSesion}
-      style={styles.logoutButton}
-    >
-      <Text style={styles.logoutButtonText}>Cerrar sesión</Text>
-    </Pressable>
-  );
-}
-
 function LoadingScreen() {
   return (
     <View style={styles.centered}>
-      <ActivityIndicator accessibilityLabel="Cargando sesión" />
+      <Image
+        accessibilityLabel="ApunteCR"
+        resizeMode="contain"
+        source={require('../../assets/splash-icon.png')}
+        style={styles.splashLogo}
+      />
+      <ActivityIndicator
+        accessibilityLabel="Cargando sesión"
+        color="#FFFFFF"
+        style={styles.loadingIndicator}
+      />
     </View>
   );
 }
@@ -113,7 +74,14 @@ function CashierNavigator({
   puedeGestionarClientes: boolean;
 }) {
   return (
-    <CashierStack.Navigator screenOptions={{ headerRight: () => <LogoutButton /> }}>
+    <CashierStack.Navigator
+      screenOptions={{
+        headerRight: () => <LogoutButton />,
+        headerStyle: styles.header,
+        headerTintColor: '#FFFFFF',
+        headerTitleStyle: styles.headerTitle,
+      }}
+    >
       <CashierStack.Screen
         component={CobroRapidoScreen}
         name="CobroRapido"
@@ -139,7 +107,14 @@ function CashierNavigator({
 
 function OwnerNavigator() {
   return (
-    <OwnerStack.Navigator screenOptions={{ headerRight: () => <LogoutButton /> }}>
+    <OwnerStack.Navigator
+      screenOptions={{
+        headerRight: () => <LogoutButton />,
+        headerStyle: styles.header,
+        headerTintColor: '#FFFFFF',
+        headerTitleStyle: styles.headerTitle,
+      }}
+    >
       <OwnerStack.Screen
         component={DashboardDuenoScreen}
         name="ResumenContable"
@@ -171,7 +146,14 @@ function OwnerNavigator() {
 
 function SuperAdminNavigator() {
   return (
-    <SuperAdminStack.Navigator screenOptions={{ headerRight: () => <LogoutButton /> }}>
+    <SuperAdminStack.Navigator
+      screenOptions={{
+        headerRight: () => <LogoutButton />,
+        headerStyle: styles.header,
+        headerTintColor: '#FFFFFF',
+        headerTitleStyle: styles.headerTitle,
+      }}
+    >
       <SuperAdminStack.Screen
         component={PanelMaestroScreen}
         name="PanelMaestro"
@@ -223,19 +205,14 @@ export default function AppNavigator() {
 }
 
 const styles = StyleSheet.create({
-  logoutButton: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-  },
-  logoutButtonText: {
-    color: '#B42318',
-    fontSize: 14,
-    fontWeight: '600',
-  },
   centered: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: colors.navy,
   },
+  splashLogo: { width: 220, height: 220 },
+  loadingIndicator: { marginTop: 4 },
+  header: { backgroundColor: colors.navy },
+  headerTitle: { color: '#FFFFFF' },
 });

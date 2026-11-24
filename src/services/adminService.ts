@@ -2,7 +2,7 @@ import { deleteApp, initializeApp } from 'firebase/app';
 import {
   createUserWithEmailAndPassword,
   connectAuthEmulator,
-  getAuth,
+  initializeAuth,
   signOut,
 } from 'firebase/auth';
 import {
@@ -80,7 +80,7 @@ async function crearDuenoInicial(
 ): Promise<UsuarioGlobal> {
   const secondaryName = `SecondaryDueno-${Date.now()}`;
   const secondaryApp = initializeApp(firebaseApp.options, secondaryName);
-  const secondaryAuth = getAuth(secondaryApp);
+  const secondaryAuth = initializeAuth(secondaryApp);
 
   if (__DEV__ && process.env.EXPO_PUBLIC_USE_EMULATOR === 'true') {
     const emulatorHost = Platform.OS === 'android' ? '10.0.2.2' : '127.0.0.1';

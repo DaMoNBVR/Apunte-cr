@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native';
+import { colors } from '../theme/colors';
 
 const styles = StyleSheet.create({
   content: {
@@ -11,14 +12,24 @@ const styles = StyleSheet.create({
     maxWidth: 520,
     alignSelf: 'center',
     padding: 22,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
+    shadowColor: '#102A43',
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
   title: {
+    flex: 1,
     color: '#172B4D',
     fontSize: 26,
     fontWeight: '700',
   },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  logo: { width: 28, height: 28, borderRadius: 6 },
   subtitle: {
     marginTop: 6,
     marginBottom: 24,
@@ -34,7 +45,7 @@ const styles = StyleSheet.create({
   amountInput: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 54,
+    minHeight: 62,
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: '#BCCCDC',
@@ -48,9 +59,11 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    minHeight: 52,
+    minHeight: 60,
     color: '#102A43',
-    fontSize: 20,
+    fontSize: 24,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
   amountPreview: {
     marginTop: 6,
@@ -81,12 +94,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   button: {
+    marginTop: 6,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
+  buttonGradient: {
     minHeight: 50,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 6,
     borderRadius: 8,
-    backgroundColor: '#087E75',
   },
   buttonDimmed: {
     opacity: 0.7,

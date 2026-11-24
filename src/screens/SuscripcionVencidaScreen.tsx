@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
+import { colors, gradients } from '../theme/colors';
 
 export default function SuscripcionVencidaScreen() {
   const { negocio, cerrarSesion } = useAuth();
@@ -48,9 +50,11 @@ export default function SuscripcionVencidaScreen() {
             (pressed || cerrandoSesion) && styles.buttonDimmed,
           ]}
         >
-          <Text style={styles.buttonText}>
-            {cerrandoSesion ? 'Cerrando sesión...' : 'Cerrar sesión'}
-          </Text>
+          <LinearGradient colors={gradients.primary} style={styles.button}>
+            <Text style={styles.buttonText}>
+              {cerrandoSesion ? 'Cerrando sesión...' : 'Cerrar sesión'}
+            </Text>
+          </LinearGradient>
         </Pressable>
       </View>
     </SafeAreaView>
@@ -62,13 +66,15 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: 24,
-    backgroundColor: '#F3F6F8',
+    backgroundColor: colors.navy,
   },
   card: {
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
     padding: 24,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: 16,
     backgroundColor: '#FFFFFF',
   },
@@ -104,7 +110,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 8,
-    backgroundColor: '#087E75',
   },
   buttonDimmed: {
     opacity: 0.7,

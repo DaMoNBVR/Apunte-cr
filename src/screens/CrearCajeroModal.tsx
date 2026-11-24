@@ -10,8 +10,15 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { crearCajero } from '../services/authService';
+import { gradients } from '../theme/colors';
 import { obtenerMensajeErrorLogin } from '../utils/authErrors';
+import {
+  mostrarAlertaValidacion,
+  mostrarConfirmacion,
+  mostrarError,
+} from '../utils/feedback';
 import { styles } from './GestionEmpleadosScreen.styles';
 
 const testIDs = {
@@ -42,6 +49,11 @@ export default function CrearCajeroModal({
   const [guardando, setGuardando] = useState(false);
   const submittingRef = useRef(false);
 
+  function reportarValidacion(mensaje: string) {
+    setError(mensaje);
+    mostrarAlertaValidacion(mensaje);
+  }
+
   function cerrar() {
     setError(null);
     onClose();
@@ -50,19 +62,19 @@ export default function CrearCajeroModal({
   async function guardar() {
     if (submittingRef.current) return;
     if (!negocioId) {
-      setError('No se pudo identificar el negocio de esta cuenta.');
+      reportarValidacion('No se pudo identificar el negocio de esta cuenta.');
       return;
     }
     if (!nombre.trim()) {
-      setError('Ingrese el nombre del cajero.');
+      reportarValidacion('Ingrese el nombre del cajero.');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Ingrese un correo electrónico válido.');
+      reportarValidacion('Ingrese un correo electrónico válido.');
       return;
     }
     if (password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres.');
+      reportarValidacion('La contraseña debe tener al menos 6 caracteres.');
       return;
     }
 
@@ -75,9 +87,12 @@ export default function CrearCajeroModal({
       setEmail('');
       setPassword('');
       onClose();
+      mostrarConfirmacion('Cajero creado', 'El cajero ya puede iniciar sesión.');
       await onCreated();
     } catch (saveError: unknown) {
-      setError(obtenerMensajeErrorLogin(saveError));
+      const message = obtenerMensajeErrorLogin(saveError);
+      setError(message);
+      mostrarError(message);
     } finally {
       submittingRef.current = false;
       setGuardando(false);
@@ -155,11 +170,13 @@ export default function CrearCajeroModal({
               style={styles.save}
               testID={testIDs.save}
             >
-              {guardando ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.saveText}>Crear</Text>
-              )}
+              <LinearGradient colors={gradients.primary} style={styles.saveGradient}>
+                {guardando ? (
+                  <ActivityIndicator color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.saveText}>Crear</Text>
+                )}
+              </LinearGradient>
             </Pressable>
           </View>
             </ScrollView>

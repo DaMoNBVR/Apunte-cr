@@ -1,9 +1,9 @@
 import {
   createUserWithEmailAndPassword,
   connectAuthEmulator,
+  initializeAuth,
   signInWithEmailAndPassword,
   signOut,
-  getAuth,
 } from 'firebase/auth';
 import { deleteApp, initializeApp } from 'firebase/app';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
@@ -94,7 +94,7 @@ export async function crearCajero(
 
   const secondaryName = `SecondaryCajero-${Date.now()}`;
   const secondaryApp = initializeApp(firebaseApp.options, secondaryName);
-  const secondaryAuth = getAuth(secondaryApp);
+  const secondaryAuth = initializeAuth(secondaryApp);
 
   if (__DEV__ && process.env.EXPO_PUBLIC_USE_EMULATOR === 'true') {
     const emulatorHost = Platform.OS === 'android' ? '10.0.2.2' : '127.0.0.1';

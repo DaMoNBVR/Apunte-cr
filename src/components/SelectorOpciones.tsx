@@ -1,8 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 export interface Opcion<T extends string> {
   value: T;
   label: string;
+  icon?: keyof typeof Ionicons.glyphMap;
 }
 
 interface SelectorOpcionesProps<T extends string> {
@@ -42,6 +44,13 @@ export default function SelectorOpciones<T extends string>({
               ]}
               testID={testID ? `${testID}-${opcion.value}` : undefined}
             >
+              {opcion.icon ? (
+                <Ionicons
+                  color={seleccionado ? '#06665F' : '#52606D'}
+                  name={opcion.icon}
+                  size={18}
+                />
+              ) : null}
               <Text style={[styles.optionText, seleccionado && styles.selectedText]}>
                 {opcion.label}
               </Text>
@@ -71,6 +80,8 @@ const styles = StyleSheet.create({
   option: {
     minHeight: 44,
     minWidth: 96,
+    flexDirection: 'row',
+    gap: 7,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 16,

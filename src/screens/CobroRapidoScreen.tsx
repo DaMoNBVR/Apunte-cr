@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CobroRapidoForm from '../components/CobroRapidoForm';
 import { useAuth } from '../context/AuthContext';
-import { listarClientesActivos } from '../services/clientesService';
 import {
   registrarAbono,
   registrarVentaContado,
@@ -13,16 +12,17 @@ import {
 } from '../services/movimientosService';
 import type { Cliente, Movimiento } from '../types/models';
 import { mensajeDeErrorMovimiento } from '../utils/movimientoErrors';
+import {
+  mostrarAlertaValidacion,
+  mostrarConfirmacion,
+  mostrarError,
+} from '../utils/feedback';
+import { useClientesCobroRapido } from './useClientesCobroRapido';
 import { validarAbono, validarLimiteCredito } from '../utils/validators';
+import { colors } from '../theme/colors';
 
 type TipoOperacion = Movimiento['tipo'];
 type MetodoPago = 'efectivo' | 'sinpe';
-
-interface EstadoClientes {
-  negocioId: string;
-  clientes: Cliente[];
-  error: string | null;
-}
 
 export default function CobroRapidoScreen() {
   const { usuario, negocio } = useAuth();
@@ -31,55 +31,26 @@ export default function CobroRapidoScreen() {
   >();
   const submittingRef = useRef(false);
   const negocioId = usuario?.negocioId ?? null;
-  const [estadoClientes, setEstadoClientes] = useState<EstadoClientes | null>(null);
   const [cliente, setCliente] = useState<Cliente | null>(null);
   const [tipo, setTipo] = useState<TipoOperacion>('venta_contado');
   const [metodoPago, setMetodoPago] = useState<MetodoPago>('efectivo');
   const [monto, setMonto] = useState('');
-  const [reintento, setReintento] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [exito, setExito] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const necesitaCliente = tipo !== 'venta_contado';
+  const {
+    actualizarClienteEnCache,
+    cargandoClientes,
+    clientes,
+    errorClientes,
+    reintentar,
+  } = useClientesCobroRapido(negocioId, necesitaCliente);
 
-  useEffect(() => {
-    let vigente = true;
-    if (
-      negocioId &&
-      necesitaCliente &&
-      estadoClientes?.negocioId !== negocioId
-    ) {
-      void (async () => {
-        try {
-          const resultado = await listarClientesActivos(negocioId);
-          if (vigente) {
-            setEstadoClientes({ negocioId, clientes: resultado, error: null });
-          }
-        } catch {
-          if (vigente) {
-            setEstadoClientes({
-              negocioId,
-              clientes: [],
-              error: 'No se pudieron cargar los clientes. Revise su conexión.',
-            });
-          }
-        }
-      })();
-    }
-
-    return () => {
-      vigente = false;
-    };
-  }, [negocioId, necesitaCliente, estadoClientes, reintento]);
-
-  const estadoActual =
-    estadoClientes?.negocioId === negocioId ? estadoClientes : null;
-  const cargandoClientes =
-    Boolean(negocioId) && necesitaCliente && estadoActual === null;
-  const clientes = estadoActual?.clientes ?? [];
-  const errorClientes = negocioId
-    ? estadoActual?.error ?? null
-    : 'No se pudo identificar el comercio de esta cuenta.';
+  function reportarValidacion(mensaje: string) {
+    setError(mensaje);
+    mostrarAlertaValidacion(mensaje);
+  }
 
   function cambiarTipo(nuevoTipo: TipoOperacion) {
     setTipo(nuevoTipo);
@@ -91,24 +62,24 @@ export default function CobroRapidoScreen() {
   async function registrarOperacion() {
     if (submittingRef.current) return;
     if (!negocioId) {
-      setError('No se pudo identificar el comercio. Vuelva a iniciar sesión.');
+      reportarValidacion('No se pudo identificar el comercio. Vuelva a iniciar sesión.');
       return;
     }
     if (!/^\d+$/.test(monto.trim())) {
-      setError('Ingrese un monto entero en colones.');
+      reportarValidacion('Ingrese un monto entero en colones.');
       return;
     }
     const cantidad = Number(monto);
     if (!Number.isSafeInteger(cantidad)) {
-      setError('El monto está fuera del rango permitido en colones.');
+      reportarValidacion('El monto está fuera del rango permitido en colones.');
       return;
     }
     if (cantidad <= 0) {
-      setError('El monto debe ser mayor que cero.');
+      reportarValidacion('El monto debe ser mayor que cero.');
       return;
     }
     if (tipo !== 'venta_contado' && !cliente) {
-      setError('Seleccione un cliente para continuar.');
+      reportarValidacion('Seleccione un cliente para continuar.');
       return;
     }
     if (
@@ -116,11 +87,11 @@ export default function CobroRapidoScreen() {
       cliente &&
       !validarLimiteCredito(cantidad, cliente.saldoActual, cliente.limiteCredito)
     ) {
-      setError('La venta supera el crédito disponible del cliente.');
+      reportarValidacion('La venta supera el crédito disponible del cliente.');
       return;
     }
     if (tipo === 'abono' && cliente && !validarAbono(cantidad, cliente.saldoActual)) {
-      setError('El abono no puede ser mayor que el saldo pendiente.');
+      reportarValidacion('El abono no puede ser mayor que el saldo pendiente.');
       return;
     }
 
@@ -132,32 +103,28 @@ export default function CobroRapidoScreen() {
       if (tipo === 'venta_contado') {
         await registrarVentaContado(negocioId, cantidad, metodoPago);
         setExito('Venta de contado registrada correctamente.');
+        mostrarConfirmacion('Venta registrada', 'Venta de contado registrada correctamente.');
       } else if (tipo === 'venta_credito' && cliente) {
         await registrarVentaCredito(negocioId, cliente.id, cantidad);
         setExito('Venta a crédito registrada correctamente.');
+        mostrarConfirmacion('Fiado registrado', 'Venta a crédito registrada correctamente.');
       } else if (tipo === 'abono' && cliente) {
         await registrarAbono(negocioId, cliente.id, cantidad, metodoPago);
         setExito('Abono registrado correctamente.');
+        mostrarConfirmacion('Abono recibido', 'Abono registrado correctamente.');
       }
 
       if (cliente && tipo !== 'venta_contado') {
         const variacion = tipo === 'abono' ? -cantidad : cantidad;
         const actualizado = { ...cliente, saldoActual: cliente.saldoActual + variacion };
         setCliente(actualizado);
-        setEstadoClientes((actual) =>
-          actual
-            ? {
-                ...actual,
-                clientes: actual.clientes.map((item) =>
-                  item.id === cliente.id ? actualizado : item,
-                ),
-              }
-            : actual,
-        );
+        actualizarClienteEnCache(actualizado);
       }
       setMonto('');
     } catch (errorOperacion: unknown) {
-      setError(mensajeDeErrorMovimiento(errorOperacion));
+      const message = mensajeDeErrorMovimiento(errorOperacion);
+      setError(message);
+      mostrarError(message);
     } finally {
       submittingRef.current = false;
       setEnviando(false);
@@ -196,8 +163,7 @@ export default function CobroRapidoScreen() {
             setExito(null);
           }}
           onRetry={() => {
-            setEstadoClientes(null);
-            setReintento((actual) => actual + 1);
+            reintentar();
           }}
           onSubmit={registrarOperacion}
           onManageClients={
@@ -217,7 +183,7 @@ export default function CobroRapidoScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F3F6F8',
+    backgroundColor: colors.background,
   },
   flex: {
     flex: 1,

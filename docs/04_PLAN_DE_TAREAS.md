@@ -67,3 +67,15 @@
 - **Autenticación móvil y fecha de movimientos:** Se dejó `AuthContext` como única fuente del perfil/negocio, se sincronizó el cambio de navegadores con el estado de sesión, se activó persistencia Auth con AsyncStorage en nativo y se agregó fecha/hora local CR al historial. Se verificó con `npx.cmd tsc --noEmit` y `npx.cmd expo lint`; no se ejecutaron Playwright ni emuladores por solicitud.
 - **Corrección de regresiones E2E:** Se alineó la aserción de cajero desactivado con el mensaje específico de Firebase y se corrigió el `fecha` numérico de movimientos sembrados; el detalle mantiene su resumen/abono desplazable y el modal acotado para Web y móvil. Pasan los 6 E2E de acceso y clientes, `npx.cmd tsc --noEmit` y `npx.cmd expo lint`.
 - **Búsqueda de clientes:** Se centralizó el filtrado por tokens sin tildes y se reutiliza en Fiado, Abono y Clientes y fiados. Pasan `npx.cmd tsc --noEmit` y `npx.cmd expo lint`; no se ejecutaron Playwright ni emuladores.
+
+## Fase 6: Identidad visual y experiencia de usuario
+- [x] **T6.1:** Integrar activos de marca, feedback háptico/Toast y mejoras visuales accesibles en las pantallas, sin alterar flujos, contratos ni `testID`.
+- [x] **T6.2:** Elevar contraste con paleta y gradientes de marca, unificar splash/header/loading y separar carga inicial del pull-to-refresh sin alterar contratos ni textos E2E.
+- [x] **T6.3:** Corregir botones de acciones y reemplazar la confirmación de cierre de sesión por un modal visual accesible.
+- [x] **T6.4:** Exponer como alerta accesible el error inline de validación de abonos.
+
+- **T6.1:** Completada. Se integraron activos con fondo `#0C2C38`, gradientes, iconografía y feedback multiplataforma; se mantuvieron contratos, flujos y `testID`. Pasan `npx.cmd tsc --noEmit` y `npx.cmd expo lint`; no se ejecutaron Playwright ni emuladores.
+- **T6.2:** Completada. Se unificaron los fondos `#EEF2F6`, los gradientes y el header azul marino; se conservaron el logo, los `testID`, contratos y textos E2E. El dashboard distribuye sus métricas en 2+1 y las pantallas separan carga inicial de refresco manual. Pasan `npx.cmd tsc --noEmit` y `npx.cmd expo lint`; no se ejecutaron Playwright ni emuladores.
+- **T6.3:** Completada. Se ajustaron tamaños, ancho, espaciado, contraste e iconos de botones, se hizo rojo el control destructivo de cajeros y se implementó el modal de cierre de sesión conservando su `testID` y textos. Se actualizó el selector de la prueba E2E; pasan `npx.cmd tsc --noEmit` y `npx.cmd expo lint`; no se ejecutaron Playwright ni emuladores.
+- **T6.4:** Completada. El error inline de validación del abono ahora expone `accessibilityRole="alert"` y `testID="detalle-abono-error"`, sin cambiar el feedback Toast/Haptics.
+- **Accesibilidad del dashboard:** Se fijaron etiquetas explícitas y sin glifos para los botones de Registrar operación, Clientes y fiados y Gestionar empleados. T3.4 pasó (1/1) con emuladores y `npx.cmd tsc --noEmit` finalizó sin errores.

@@ -6,6 +6,14 @@
 - **Entorno de Pruebas:** Firebase Local Emulator Suite (Auth Emulator + Firestore Emulator).
 - **Moneda y Localización:** Colones Costarricenses (`CRC`, símbolo `₡`, enteros exactos), zona horaria `America/Costa_Rica` (`UTC-6`).
 
+## Identidad Visual y Feedback
+- El color base de marca es `#0C2C38`; el splash y el fondo de icono adaptativo comparten ese valor para evitar bordes visibles.
+- Las pantallas usan `#EEF2F6` como fondo y tarjetas claras con borde `#D8E1EB`; `src/theme/colors.ts` centraliza los colores y degradados.
+- Los CTA primarios usan un degradado esmeralda (`#0F766E` → `#0D9488`); Fiado usa ámbar (`#B45309` → `#D97706`) y el resumen mantiene su hero azul marino-teal.
+- La navegación y la carga inicial usan fondo azul marino con texto claro; el logo completo del splash se reutiliza mientras se valida la sesión.
+- `expo-linear-gradient` y `@expo/vector-icons` mantienen los componentes visuales compatibles con Android, iOS y Web.
+- `react-native-toast-message` muestra confirmaciones y validaciones; `expo-haptics` aporta respuesta háptica en móvil y se omite en Web.
+
 ## Estructura de Directorios
 - `.github/copilot-instructions.md`
 - `firebase.json`

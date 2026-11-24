@@ -47,23 +47,12 @@ async function closeSessions(contexts: BrowserContext[]): Promise<void> {
 }
 
 async function respondToLogoutDialog(page: Page, confirm: boolean): Promise<void> {
-  const dialogHandled = new Promise<void>((resolve, reject) => {
-    page.once('dialog', (dialog) => {
-      try {
-        expect(dialog.type()).toBe('confirm');
-        expect(dialog.message()).toContain('¿Desea salir de su cuenta?');
-      } catch (error: unknown) {
-        void dialog.dismiss().then(() => reject(error), reject);
-        return;
-      }
-
-      const response = confirm ? dialog.accept() : dialog.dismiss();
-      void response.then(resolve, reject);
-    });
-  });
-
-  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
-  await dialogHandled;
+  await page.getByTestId('header-logout').click();
+  await expect(page.getByTestId('header-logout-title')).toHaveText('Cerrar sesión');
+  await expect(page.getByText('¿Desea salir de su cuenta?', { exact: true })).toBeVisible();
+  await page
+    .getByTestId(confirm ? 'header-logout-confirm' : 'header-logout-cancel')
+    .click();
 }
 
 test('limits navigation and deep links to screens allowed for each role', async ({
