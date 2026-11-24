@@ -23,22 +23,31 @@ const testIDs = {
 };
 
 export default function LoginScreen() {
-  const { iniciarSesion } = useAuth();
+  const { iniciarSesion, errorSesion, correoIntentado, limpiarErrorSesion } = useAuth();
   const passwordInput = useRef<TextInputInstance>(null);
   const submittingRef = useRef(false);
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(correoIntentado ?? '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
   async function handleLogin() {
     if (submittingRef.current) return;
+    limpiarErrorSesion();
     if (!email.trim()) {
       setError('Ingrese su correo electrónico.');
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Ingrese un correo electrónico válido.');
+      return;
+    }
     if (!password.trim()) {
       setError('Ingrese su contraseña.');
+      return;
+    }
+    if (password.length < 6) {
+      setError('La contraseña debe tener al menos 6 caracteres.');
       return;
     }
 
@@ -79,7 +88,11 @@ export default function LoginScreen() {
               autoComplete="email"
               autoCorrect={false}
               keyboardType="email-address"
-              onChangeText={setEmail}
+              onChangeText={(value) => {
+                setEmail(value);
+                setError(null);
+                limpiarErrorSesion();
+              }}
               onSubmitEditing={() => passwordInput.current?.focus()}
               placeholder="nombre@comercio.com"
               returnKeyType="next"
@@ -94,7 +107,11 @@ export default function LoginScreen() {
               autoCapitalize="none"
               autoComplete="current-password"
               ref={passwordInput}
-              onChangeText={setPassword}
+              onChangeText={(value) => {
+                setPassword(value);
+                setError(null);
+                limpiarErrorSesion();
+              }}
               onSubmitEditing={handleLogin}
               placeholder="Ingrese su contraseña"
               returnKeyType="go"
@@ -104,9 +121,9 @@ export default function LoginScreen() {
               value={password}
             />
 
-            {error ? (
+            {(error ?? errorSesion) ? (
               <Text accessibilityRole="alert" style={styles.error} testID={testIDs.error}>
-                {error}
+                {error ?? errorSesion}
               </Text>
             ) : null}
 

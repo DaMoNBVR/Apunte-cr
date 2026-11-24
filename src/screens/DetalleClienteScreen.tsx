@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  KeyboardAvoidingView,
   Linking,
   Modal,
+  Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -19,7 +22,10 @@ import {
   registrarAbono,
 } from '../services/movimientosService';
 import type { Cliente, Movimiento } from '../types/models';
-import { formatearColones } from '../utils/formatters';
+import {
+  formatearColones,
+  formatearFechaHoraMovimiento,
+} from '../utils/formatters';
 
 const testIDs = {
   paymentAmount: 'client-payment-amount',
@@ -153,80 +159,89 @@ export default function DetalleClienteScreen({ route }: Props) {
       {cargando ? (
         <ActivityIndicator style={styles.loading} />
       ) : cliente ? (
-        <>
-          <View style={styles.summary}>
-            <Text style={styles.name}>{cliente.nombre}</Text>
-            <Text style={styles.phone}>{cliente.telefono}</Text>
-            <Text style={styles.balanceLabel}>Saldo pendiente</Text>
-            <Text style={styles.balance}>
-              {formatearColones(cliente.saldoActual)}
-            </Text>
-            <View style={styles.buttons}>
-              <Pressable
-                accessibilityRole="button"
-                disabled={cliente.saldoActual === 0}
-                onPress={recordatorioWhatsApp}
-                style={[
-                  styles.button,
-                  styles.whatsapp,
-                  cliente.saldoActual === 0 && styles.disabled,
-                ]}
-              >
-                <Text style={styles.buttonText}>Recordar por WhatsApp</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                disabled={cliente.saldoActual === 0}
-                onPress={() => setModal(true)}
-                style={[
-                  styles.button,
-                  styles.abono,
-                  cliente.saldoActual === 0 && styles.disabled,
-                ]}
-              >
-                <Text style={styles.buttonText}>Registrar abono</Text>
-              </Pressable>
-            </View>
-          </View>
-          {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-          <Text style={styles.historyTitle}>Historial de movimientos</Text>
-          <FlatList
-            contentContainerStyle={styles.list}
-            data={movimientos}
-            keyExtractor={(movimiento) => movimiento.id}
-            ListEmptyComponent={
-              <Text style={styles.empty}>No hay movimientos registrados.</Text>
-            }
-            renderItem={({ item }) => (
-              <View style={styles.movement}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.movementType}>
-                    {item.tipo === 'abono'
-                      ? 'Abono'
-                      : item.tipo === 'venta_credito'
-                        ? 'Venta a crédito'
-                        : 'Venta de contado'}
-                  </Text>
-                  <Text style={styles.movementDetail}>
-                    {item.detalle || item.metodoPago}
-                  </Text>
-                  <Text style={styles.movementDate}>
-                    {new Date(item.fecha).toLocaleDateString('es-CR')}
-                  </Text>
+        <FlatList
+          contentContainerStyle={styles.list}
+          data={movimientos}
+          keyExtractor={(movimiento) => movimiento.id}
+          ListEmptyComponent={
+            <Text style={styles.empty}>No hay movimientos registrados.</Text>
+          }
+          ListHeaderComponent={
+            <>
+              <View style={styles.summary}>
+                <Text style={styles.name}>{cliente.nombre}</Text>
+                <Text style={styles.phone}>{cliente.telefono}</Text>
+                <Text style={styles.balanceLabel}>Saldo pendiente</Text>
+                <Text style={styles.balance}>
+                  {formatearColones(cliente.saldoActual)}
+                </Text>
+                <View style={styles.buttons}>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={cliente.saldoActual === 0}
+                    onPress={recordatorioWhatsApp}
+                    style={[
+                      styles.button,
+                      styles.whatsapp,
+                      cliente.saldoActual === 0 && styles.disabled,
+                    ]}
+                  >
+                    <Text style={styles.buttonText}>Recordar por WhatsApp</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={cliente.saldoActual === 0}
+                    onPress={() => setModal(true)}
+                    style={[
+                      styles.button,
+                      styles.abono,
+                      cliente.saldoActual === 0 && styles.disabled,
+                    ]}
+                  >
+                    <Text style={styles.buttonText}>Registrar abono</Text>
+                  </Pressable>
                 </View>
-                <Text
-                  style={[
-                    styles.amount,
-                    item.tipo === 'abono' ? styles.credit : styles.debit,
-                  ]}
-                >
-                  {item.tipo === 'abono' ? '-' : '+'}
-                  {formatearColones(item.monto)}
+              </View>
+              {error ? (
+                <Text accessibilityRole="alert" style={styles.error}>
+                  {error}
+                </Text>
+              ) : null}
+              <Text style={styles.historyTitle}>Historial de movimientos</Text>
+            </>
+          }
+          renderItem={({ item }) => (
+            <View style={styles.movement}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.movementType}>
+                  {item.tipo === 'abono'
+                    ? 'Abono'
+                    : item.tipo === 'venta_credito'
+                      ? 'Venta a crédito'
+                      : 'Venta de contado'}
+                </Text>
+                <Text style={styles.movementDetail}>
+                  {item.detalle || item.metodoPago}
+                </Text>
+                <Text style={styles.movementDate}>
+                  {formatearFechaHoraMovimiento(item.fecha)}
+                </Text>
+                <Text style={styles.movementDate}>
+                  Registrado por {item.creadoPorNombre || 'usuario'}
                 </Text>
               </View>
-            )}
-          />
-        </>
+              <Text
+                style={[
+                  styles.amount,
+                  item.tipo === 'abono' ? styles.credit : styles.debit,
+                ]}
+              >
+                {item.tipo === 'abono' ? '-' : '+'}
+                {formatearColones(item.monto)}
+              </Text>
+            </View>
+          )}
+        />
       ) : (
         <Text style={styles.error}>
           {error ?? 'No se pudo cargar el cliente.'}
@@ -239,51 +254,65 @@ export default function DetalleClienteScreen({ route }: Props) {
         visible={modal}
       >
         <View style={styles.overlay}>
-          <View style={styles.modal}>
-            <Text style={styles.modalTitle}>Registrar abono rápido</Text>
-            <TextInput
-              accessibilityLabel="Monto del abono"
-              editable={!guardandoAbono}
-              keyboardType="number-pad"
-              onChangeText={setMonto}
-              placeholder="Monto en colones"
-              style={styles.input}
-              testID={testIDs.paymentAmount}
-              value={monto}
-            />
-            <View style={styles.methodRow}>
-              {(['efectivo', 'sinpe'] as const).map((opcion) => (
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={guardandoAbono}
-                  key={opcion}
-                  onPress={() => setMetodo(opcion)}
-                  style={[
-                    styles.method,
-                    metodo === opcion && styles.methodActive,
-                  ]}
-                >
-                  <Text style={styles.methodText}>
-                    {opcion === 'efectivo' ? 'Efectivo' : 'SINPE'}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-            {error ? <Text style={styles.error}>{error}</Text> : null}
-            <Pressable
-              accessibilityRole="button"
-              disabled={guardandoAbono}
-              onPress={registrarAbonoRapido}
-              style={styles.save}
-              testID={testIDs.paymentSave}
-            >
-              {guardandoAbono ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.saveText}>Guardar abono</Text>
-              )}
-            </Pressable>
-          </View>
+          <KeyboardAvoidingView
+            behavior={
+              Platform.OS === 'ios'
+                ? 'padding'
+                : Platform.OS === 'android'
+                  ? 'height'
+                  : undefined
+            }
+            style={styles.modal}
+          >
+            <ScrollView keyboardShouldPersistTaps="handled">
+              <Text style={styles.modalTitle}>Registrar abono rápido</Text>
+              <TextInput
+                accessibilityLabel="Monto del abono"
+                editable={!guardandoAbono}
+                keyboardType="number-pad"
+                onChangeText={(value) => {
+                  setMonto(value);
+                  setError(null);
+                }}
+                placeholder="Monto en colones"
+                style={styles.input}
+                testID={testIDs.paymentAmount}
+                value={monto}
+              />
+              <View style={styles.methodRow}>
+                {(['efectivo', 'sinpe'] as const).map((opcion) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={guardandoAbono}
+                    key={opcion}
+                    onPress={() => setMetodo(opcion)}
+                    style={[
+                      styles.method,
+                      metodo === opcion && styles.methodActive,
+                    ]}
+                  >
+                    <Text style={styles.methodText}>
+                      {opcion === 'efectivo' ? 'Efectivo' : 'SINPE'}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+              {error ? <Text style={styles.error}>{error}</Text> : null}
+              <Pressable
+                accessibilityRole="button"
+                disabled={guardandoAbono}
+                onPress={registrarAbonoRapido}
+                style={styles.save}
+                testID={testIDs.paymentSave}
+              >
+                {guardandoAbono ? (
+                  <ActivityIndicator color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.saveText}>Guardar abono</Text>
+                )}
+              </Pressable>
+            </ScrollView>
+          </KeyboardAvoidingView>
         </View>
       </Modal>
     </SafeAreaView>
@@ -316,7 +345,14 @@ const styles = StyleSheet.create({
   debit: { color: '#B42318' },
   empty: { padding: 24, color: '#627D98', textAlign: 'center' },
   overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(16,42,67,0.45)' },
-  modal: { padding: 20, borderTopLeftRadius: 18, borderTopRightRadius: 18, backgroundColor: '#FFFFFF' },
+  modal: {
+    maxHeight: '90%',
+    flexShrink: 1,
+    padding: 20,
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
+    backgroundColor: '#FFFFFF',
+  },
   modalTitle: { marginBottom: 16, color: '#172B4D', fontSize: 20, fontWeight: '700' },
   input: { minHeight: 46, marginBottom: 12, paddingHorizontal: 12, borderWidth: 1, borderColor: '#BCCCDC', borderRadius: 8 },
   methodRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },

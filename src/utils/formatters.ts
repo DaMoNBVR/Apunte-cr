@@ -28,3 +28,15 @@ export function obtenerFechaDia(fecha: number | Date = Date.now()): string {
 
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
+
+export function formatearFechaHoraMovimiento(fecha: number | Date): string {
+  const date = typeof fecha === 'number' ? new Date(fecha) : fecha;
+  return new Intl.DateTimeFormat('es-CR', {
+    timeZone: 'America/Costa_Rica',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(date);
+}

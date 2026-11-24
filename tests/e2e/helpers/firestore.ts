@@ -233,7 +233,7 @@ export async function seedFirestore(users: TestUsers): Promise<void> {
         monto,
         metodoPago,
         clienteId,
-        fecha: now,
+        fecha: Date.parse(now),
         detalle: 'Movimiento de prueba',
       },
     });

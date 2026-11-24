@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -11,6 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
 import {
   actualizarCliente,
@@ -18,6 +22,7 @@ import {
   listarClientesActivos,
 } from '../services/clientesService';
 import type { Cliente } from '../types/models';
+import { filtrarClientesPorBusqueda } from '../utils/clientSearch';
 import { formatearColones } from '../utils/formatters';
 
 const testIDs = {
@@ -53,12 +58,10 @@ export default function ClientesScreen({ navigation }: Props) {
   const [nombre, setNombre] = useState('');
   const [telefono, setTelefono] = useState('');
   const [limite, setLimite] = useState('');
-  const filtrados = useMemo(() => {
-    const termino = busqueda.trim().toLocaleLowerCase();
-    return clientes.filter((cliente) =>
-      cliente.nombre.toLocaleLowerCase().includes(termino),
-    );
-  }, [busqueda, clientes]);
+  const filtrados = useMemo(
+    () => filtrarClientesPorBusqueda(clientes, busqueda),
+    [busqueda, clientes],
+  );
 
   async function cargar() {
     if (!negocioId) return;
@@ -73,8 +76,9 @@ export default function ClientesScreen({ navigation }: Props) {
     }
   }
 
-  useEffect(() => {
-    let vigente = true;
+  useFocusEffect(
+    useCallback(() => {
+      let vigente = true;
     if (!negocioId) {
       return () => {
         vigente = false;
@@ -97,7 +101,8 @@ export default function ClientesScreen({ navigation }: Props) {
     return () => {
       vigente = false;
     };
-  }, [negocioId]);
+    }, [negocioId]),
+  );
 
   function abrirFormulario(cliente: Cliente | null = null) {
     setClienteEditando(cliente);
@@ -113,6 +118,10 @@ export default function ClientesScreen({ navigation }: Props) {
     if (!negocioId) return;
     if (!nombre.trim() || !telefono.trim()) {
       setError('Complete nombre y teléfono.');
+      return;
+    }
+    if (!/^\d{8}$/.test(telefono)) {
+      setError('El teléfono debe tener exactamente 8 dígitos.');
       return;
     }
     if (!/^\d+$/.test(limite.trim())) {
@@ -226,13 +235,23 @@ export default function ClientesScreen({ navigation }: Props) {
         visible={modal}
       >
         <View style={styles.overlay}>
-          <View style={styles.modal}>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.modal}
+          >
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ flexGrow: 1 }}
+            >
             <Text style={styles.modalTitle}>
               {clienteEditando ? 'Editar cliente' : 'Nuevo cliente'}
             </Text>
             <TextInput
               accessibilityLabel="Nombre del cliente"
-              onChangeText={setNombre}
+              onChangeText={(value) => {
+                setNombre(value);
+                setError(null);
+              }}
               placeholder="Nombre"
               style={styles.input}
               testID={testIDs.name}
@@ -240,8 +259,12 @@ export default function ClientesScreen({ navigation }: Props) {
             />
             <TextInput
               accessibilityLabel="Teléfono del cliente"
-              keyboardType="phone-pad"
-              onChangeText={setTelefono}
+              keyboardType="number-pad"
+              maxLength={8}
+              onChangeText={(value) => {
+                setTelefono(value.replace(/\D/g, '').slice(0, 8));
+                setError(null);
+              }}
               placeholder="Teléfono"
               style={styles.input}
               testID={testIDs.phone}
@@ -281,7 +304,8 @@ export default function ClientesScreen({ navigation }: Props) {
                 )}
               </Pressable>
             </View>
-          </View>
+              </ScrollView>
+          </KeyboardAvoidingView>
         </View>
       </Modal>
     </SafeAreaView>

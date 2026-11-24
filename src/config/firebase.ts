@@ -1,5 +1,11 @@
 import { getApp, getApps, initializeApp, type FirebaseOptions } from 'firebase/app';
-import { connectAuthEmulator, getAuth } from 'firebase/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  connectAuthEmulator,
+  getAuth,
+  getReactNativePersistence,
+  initializeAuth,
+} from 'firebase/auth';
 import {
   connectFirestoreEmulator,
   getFirestore,
@@ -8,7 +14,6 @@ import {
   persistentMultipleTabManager,
 } from 'firebase/firestore';
 import { Platform } from 'react-native';
-import { initializeFirebaseAuth } from './initializeFirebaseAuth';
 
 const firebaseConfig: FirebaseOptions = {
   apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY ?? 'demo-apuntecr',
@@ -21,9 +26,26 @@ const firebaseConfig: FirebaseOptions = {
 
 const isNewApp = getApps().length === 0;
 export const firebaseApp = isNewApp ? initializeApp(firebaseConfig) : getApp();
-export const auth = isNewApp
-  ? initializeFirebaseAuth(firebaseApp)
-  : getAuth(firebaseApp);
+function crearAuthNativo() {
+  try {
+    return initializeAuth(firebaseApp, {
+      persistence: getReactNativePersistence(AsyncStorage),
+    });
+  } catch (error: unknown) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'auth/already-initialized'
+    ) {
+      return getAuth(firebaseApp);
+    }
+    throw error;
+  }
+}
+
+export const auth =
+  Platform.OS === 'web' ? getAuth(firebaseApp) : crearAuthNativo();
 
 export const db =
   Platform.OS === 'web' && isNewApp
@@ -35,7 +57,9 @@ export const db =
     : getFirestore(firebaseApp);
 
 if (isNewApp && __DEV__ && process.env.EXPO_PUBLIC_USE_EMULATOR === 'true') {
-  const emulatorHost = Platform.OS === 'android' ? '10.0.2.2' : '127.0.0.1';
+  const emulatorHost =
+    process.env.EXPO_PUBLIC_EMULATOR_HOST ||
+    (Platform.OS === 'android' ? '10.0.2.2' : '127.0.0.1');
 
   connectAuthEmulator(auth, `http://${emulatorHost}:9099`, {
     disableWarnings: true,

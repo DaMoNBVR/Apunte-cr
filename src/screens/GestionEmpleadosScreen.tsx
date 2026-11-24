@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Modal,
   Pressable,
   RefreshControl,
   Switch,
@@ -23,6 +24,7 @@ import { styles } from './GestionEmpleadosScreen.styles';
 const testIDs = {
   create: 'employees-create-cashier',
   permission: 'employees-manage-clients-permission',
+  confirmDeactivate: 'employees-confirm-deactivate',
   toggle: (uid: string) => `employee-toggle-${uid}`,
 };
 
@@ -36,6 +38,7 @@ export default function GestionEmpleadosScreen() {
   const [modal, setModal] = useState(false);
   const [empleadoEnCambio, setEmpleadoEnCambio] = useState<string | null>(null);
   const [actualizandoPermiso, setActualizandoPermiso] = useState(false);
+  const [empleadoPendiente, setEmpleadoPendiente] = useState<UsuarioGlobal | null>(null);
 
   const cargar = useCallback(async () => {
     if (!negocioId) {
@@ -76,6 +79,14 @@ export default function GestionEmpleadosScreen() {
       submittingRef.current = false;
       setEmpleadoEnCambio(null);
     }
+  }
+
+  function solicitarCambioEstado(empleado: UsuarioGlobal) {
+    if (!empleado.activo) {
+      void cambiarEstado(empleado);
+      return;
+    }
+    setEmpleadoPendiente(empleado);
   }
 
   async function cambiarPermisoGestionClientes(permitido: boolean) {
@@ -133,9 +144,14 @@ export default function GestionEmpleadosScreen() {
             <Text style={styles.heading}>Empleados</Text>
             <Text style={styles.subtitle}>Cajeros de este negocio</Text>
             <View style={styles.permissionRow}>
-              <Text style={styles.permissionLabel}>
-                Permitir a empleados crear y editar clientes
-              </Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.permissionLabel}>
+                  Permitir a empleados crear y editar clientes
+                </Text>
+                <Text style={styles.permissionDescription}>
+                  Los cajeros podrán registrar y modificar datos de clientes.
+                </Text>
+              </View>
               {actualizandoPermiso ? (
                 <ActivityIndicator accessibilityLabel="Actualizando permiso" />
               ) : (
@@ -168,7 +184,7 @@ export default function GestionEmpleadosScreen() {
               <Pressable
                 accessibilityRole="button"
                 disabled={empleadoEnCambio !== null}
-                onPress={() => void cambiarEstado(item)}
+                onPress={() => solicitarCambioEstado(item)}
                 style={[
                   styles.toggle,
                   !item.activo && styles.toggleOff,
@@ -188,6 +204,42 @@ export default function GestionEmpleadosScreen() {
           </View>
         )}
       />
+      <Modal
+        animationType="fade"
+        onRequestClose={() => setEmpleadoPendiente(null)}
+        transparent
+        visible={empleadoPendiente !== null}
+      >
+        <View style={styles.overlay}>
+          <View style={styles.confirmModal}>
+            <Text style={styles.modalTitle}>Desactivar cajero</Text>
+            <Text style={styles.confirmText}>
+              ¿Desea desactivar a {empleadoPendiente?.nombre}? Ya no podrá iniciar sesión.
+            </Text>
+            <View style={styles.confirmActions}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setEmpleadoPendiente(null)}
+                style={styles.cancel}
+              >
+                <Text style={styles.cancelText}>Cancelar</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                testID={testIDs.confirmDeactivate}
+                onPress={() => {
+                  const empleado = empleadoPendiente;
+                  setEmpleadoPendiente(null);
+                  if (empleado) void cambiarEstado(empleado);
+                }}
+                style={styles.confirmButton}
+              >
+                <Text style={styles.saveText}>Desactivar</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
       <CrearCajeroModal
         negocioId={negocioId}
         onClose={() => setModal(false)}

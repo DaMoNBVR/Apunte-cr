@@ -1,13 +1,17 @@
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
+  ScrollView,
   Text,
   TextInput,
   View,
 } from 'react-native';
 import { crearCajero } from '../services/authService';
+import { obtenerMensajeErrorLogin } from '../utils/authErrors';
 import { styles } from './GestionEmpleadosScreen.styles';
 
 const testIDs = {
@@ -49,6 +53,18 @@ export default function CrearCajeroModal({
       setError('No se pudo identificar el negocio de esta cuenta.');
       return;
     }
+    if (!nombre.trim()) {
+      setError('Ingrese el nombre del cajero.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Ingrese un correo electrónico válido.');
+      return;
+    }
+    if (password.length < 6) {
+      setError('La contraseña debe tener al menos 6 caracteres.');
+      return;
+    }
 
     setError(null);
     submittingRef.current = true;
@@ -61,7 +77,7 @@ export default function CrearCajeroModal({
       onClose();
       await onCreated();
     } catch (saveError: unknown) {
-      setError(saveError instanceof Error ? saveError.message : 'No se pudo crear el cajero.');
+      setError(obtenerMensajeErrorLogin(saveError));
     } finally {
       submittingRef.current = false;
       setGuardando(false);
@@ -76,12 +92,19 @@ export default function CrearCajeroModal({
       visible={visible}
     >
       <View style={styles.overlay}>
-        <View style={styles.modal}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.modal}
+        >
+          <ScrollView keyboardShouldPersistTaps="handled">
           <Text style={styles.modalTitle}>Nuevo cajero</Text>
           <TextInput
             accessibilityLabel="Nombre del cajero"
             autoCapitalize="words"
-            onChangeText={setNombre}
+            onChangeText={(value) => {
+              setNombre(value);
+              setError(null);
+            }}
             placeholder="Nombre"
             style={styles.input}
             testID={testIDs.name}
@@ -92,7 +115,10 @@ export default function CrearCajeroModal({
             autoCapitalize="none"
             autoComplete="email"
             keyboardType="email-address"
-            onChangeText={setEmail}
+            onChangeText={(value) => {
+              setEmail(value);
+              setError(null);
+            }}
             placeholder="Correo electrónico"
             style={styles.input}
             testID={testIDs.email}
@@ -101,7 +127,10 @@ export default function CrearCajeroModal({
           <TextInput
             accessibilityLabel="Contraseña del cajero"
             autoCapitalize="none"
-            onChangeText={setPassword}
+            onChangeText={(value) => {
+              setPassword(value);
+              setError(null);
+            }}
             placeholder="Contraseña (mínimo 6 caracteres)"
             secureTextEntry
             style={styles.input}
@@ -133,8 +162,9 @@ export default function CrearCajeroModal({
               )}
             </Pressable>
           </View>
+            </ScrollView>
+          </KeyboardAvoidingView>
         </View>
-      </View>
     </Modal>
   );
 }

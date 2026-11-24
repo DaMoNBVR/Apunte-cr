@@ -17,53 +17,15 @@ function validarNegocioId(negocioId: string): void {
   }
 }
 
-export async function login(email: string, password: string): Promise<UsuarioGlobal> {
-  const credencial = await signInWithEmailAndPassword(auth, email.trim(), password);
-  let usuario: UsuarioGlobal | null;
-  try {
-    usuario = await leerUsuarioGlobal(credencial.user.uid);
-  } catch (error) {
-    console.error(
-      `[authService] Falló la lectura de usuarios_globales/${credencial.user.uid}; se cerrará la sesión porque no se pudo verificar el perfil.`,
-      error,
-    );
-    await signOut(auth);
-    throw error;
+export async function login(email: string, password: string): Promise<void> {
+  const emailNormalizado = email.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado)) {
+    throw new Error('Ingrese un correo electrónico válido.');
   }
-
-  if (!usuario) {
-    console.warn(
-      `[authService] No existe usuarios_globales/${credencial.user.uid}; se cerrará la sesión.`,
-    );
-    await signOut(auth);
-    throw new Error('El usuario no tiene un perfil autorizado.');
+  if (password.length < 6) {
+    throw new Error('La contraseña debe tener al menos 6 caracteres.');
   }
-  if (usuario.activo !== true) {
-    console.warn(
-      `[authService] usuarios_globales/${credencial.user.uid} tiene activo=${String(usuario.activo)}; se cerrará la sesión.`,
-    );
-    await signOut(auth);
-    throw new Error('El usuario se encuentra inactivo.');
-  }
-  if (!esRolAutorizado(usuario.rol)) {
-    console.warn(
-      `[authService] usuarios_globales/${credencial.user.uid} tiene rol no permitido: ${String(usuario.rol)}; se cerrará la sesión.`,
-    );
-    await signOut(auth);
-    throw new Error('El usuario no tiene un rol autorizado.');
-  }
-  if (
-    usuario.rol !== 'superadmin' &&
-    (typeof usuario.negocioId !== 'string' || !usuario.negocioId.trim())
-  ) {
-    console.warn(
-      `[authService] usuarios_globales/${credencial.user.uid} tiene rol ${usuario.rol} pero no tiene negocioId; se cerrará la sesión.`,
-    );
-    await signOut(auth);
-    throw new Error('El perfil no está asociado a un negocio.');
-  }
-
-  return usuario;
+  await signInWithEmailAndPassword(auth, emailNormalizado, password);
 }
 
 export function esRolAutorizado(
@@ -108,8 +70,11 @@ export async function crearCajero(
   if (!nombreNormalizado) {
     throw new Error('El nombre del cajero es obligatorio.');
   }
-  if (!emailNormalizado || password.length < 6) {
-    throw new Error('El email es obligatorio y la contraseña debe tener al menos 6 caracteres.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado)) {
+    throw new Error('Ingrese un correo electrónico válido.');
+  }
+  if (password.length < 6) {
+    throw new Error('La contraseña debe tener al menos 6 caracteres.');
   }
 
   const duenioUid = auth.currentUser?.uid;

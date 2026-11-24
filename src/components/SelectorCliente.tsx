@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import type { Cliente } from '../types/models';
+import { filtrarClientesPorBusqueda } from '../utils/clientSearch';
 import { formatearColones } from '../utils/formatters';
 import styles from './SelectorCliente.styles';
 
@@ -43,9 +44,7 @@ export default function SelectorCliente({
         : clientes,
     [clientes, operacion],
   );
-  const filtrados = elegibles.filter((cliente) =>
-    cliente.nombre.toLocaleLowerCase().includes(busqueda.trim().toLocaleLowerCase()),
-  );
+  const filtrados = filtrarClientesPorBusqueda(elegibles, busqueda);
 
   function seleccionar(cliente: Cliente) {
     onSelect(cliente);

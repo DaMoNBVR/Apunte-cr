@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -17,6 +19,7 @@ import { fechaBasePorDefecto } from './negocioFormUtils';
 import OpcionNegocio from './OpcionNegocio';
 import { styles } from './PanelMaestroScreen.styles';
 import SelectorPlanNegocio from './SelectorPlanNegocio';
+import { obtenerMensajeErrorLogin } from '../utils/authErrors';
 
 const testIDs = {
   businessName: 'business-name',
@@ -60,6 +63,22 @@ export default function CrearNegocioModal({ visible, onClose, onCreated }: Props
 
   async function guardar() {
     if (submittingRef.current) return;
+    if (!nombreComercial.trim()) {
+      setError('Ingrese el nombre comercial.');
+      return;
+    }
+    if (!nombreDueno.trim()) {
+      setError('Ingrese el nombre del dueño.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailDueno.trim())) {
+      setError('Ingrese un correo electrónico válido.');
+      return;
+    }
+    if (passwordDueno.length < 6) {
+      setError('La contraseña debe tener al menos 6 caracteres.');
+      return;
+    }
     submittingRef.current = true;
     setError(null);
     setGuardando(true);
@@ -84,7 +103,13 @@ export default function CrearNegocioModal({ visible, onClose, onCreated }: Props
       onClose();
       await onCreated();
     } catch (saveError: unknown) {
-      setError(saveError instanceof Error ? saveError.message : 'No se pudo crear el negocio.');
+      setError(
+        obtenerMensajeErrorLogin(saveError) !== 'No se pudo iniciar sesión. Revise sus datos e inténtelo de nuevo.'
+          ? obtenerMensajeErrorLogin(saveError)
+          : saveError instanceof Error
+            ? saveError.message
+            : 'No se pudo crear el negocio.',
+      );
     } finally {
       submittingRef.current = false;
       setGuardando(false);
@@ -99,10 +124,11 @@ export default function CrearNegocioModal({ visible, onClose, onCreated }: Props
       visible={visible}
     >
       <View style={styles.overlay}>
-        <ScrollView
-          contentContainerStyle={styles.modal}
-          keyboardShouldPersistTaps="handled"
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.modal}
         >
+          <ScrollView keyboardShouldPersistTaps="handled">
           <Text style={styles.modalTitle}>Nuevo negocio y dueño</Text>
           <TextInput
             accessibilityLabel="Nombre comercial"
@@ -187,7 +213,8 @@ export default function CrearNegocioModal({ visible, onClose, onCreated }: Props
               )}
             </Pressable>
           </View>
-        </ScrollView>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </View>
     </Modal>
   );

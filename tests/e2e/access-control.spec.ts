@@ -145,6 +145,7 @@ test('inactivating a logged-in cashier signs them out and blocks a new login', a
     await owner.page.getByTestId(
       TEST_IDS.employees.toggle(testUsers.accounts.cajeroActivo.uid),
     ).click();
+    await owner.page.getByRole('button', { name: 'Desactivar', exact: true }).last().click();
     await expect(cashier.page.getByTestId(TEST_IDS.login.email)).toBeVisible();
 
     const profile = await readFirestoreDocument(
@@ -156,7 +157,7 @@ test('inactivating a logged-in cashier signs them out and blocks a new login', a
     const cashierAccount = testUsers.accounts.cajeroActivo;
     await login(cashier.page, testUsers, 'cajeroActivo');
     await expect(cashier.page.getByTestId(TEST_IDS.login.error)).toHaveText(
-      'No se pudo iniciar sesión. Revise sus datos e inténtelo de nuevo.',
+      'Esta cuenta está desactivada. Contacte al administrador del comercio.',
     );
     await expect(cashier.page.getByTestId(TEST_IDS.login.email)).toHaveValue(
       cashierAccount.email,

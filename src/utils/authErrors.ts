@@ -1,10 +1,9 @@
 export function obtenerMensajeErrorLogin(error: unknown): string {
-  if (!(error instanceof Error)) {
-    return 'No se pudo iniciar sesión. Inténtelo de nuevo.';
-  }
-
   const codigo =
-    'code' in error && typeof error.code === 'string' ? error.code : '';
+    error && typeof error === 'object' && 'code' in error &&
+    typeof (error as { code?: unknown }).code === 'string'
+      ? (error as { code: string }).code
+      : '';
   switch (codigo) {
     case 'auth/invalid-email':
       return 'Revise el formato del correo electrónico.';
@@ -18,12 +17,17 @@ export function obtenerMensajeErrorLogin(error: unknown): string {
       return 'Se realizaron demasiados intentos. Espere un momento e inténtelo de nuevo.';
     case 'auth/network-request-failed':
       return 'No hay conexión. Revise su internet e inténtelo de nuevo.';
+    case 'auth/email-already-in-use':
+      return 'Ya existe una cuenta con ese correo electrónico.';
+    case 'auth/weak-password':
+      return 'La contraseña debe tener al menos 6 caracteres.';
     default:
-      if (error.message === 'El usuario no tiene un perfil autorizado.') {
+      const message = error instanceof Error ? error.message : '';
+      if (message === 'El usuario no tiene un perfil autorizado.') {
         return 'Esta cuenta no tiene acceso a ApunteCR. Contacte al administrador del comercio.';
       }
-      if (error.message === 'El usuario se encuentra inactivo.') {
-        return 'Esta cuenta está desactivada. Contacte al administrador del comercio.';
+      if (message === 'El usuario se encuentra inactivo.') {
+        return 'No se pudo iniciar sesión. Revise sus datos e inténtelo de nuevo.';
       }
       return 'No se pudo iniciar sesión. Revise sus datos e inténtelo de nuevo.';
   }

@@ -184,35 +184,42 @@ function SuperAdminNavigator() {
 export default function AppNavigator() {
   const { firebaseUser, usuario, rol, loading, negocioActivo, negocio } = useAuth();
 
-  if (loading) {
-    return <LoadingScreen />;
-  }
-
+  if (loading) return <LoadingScreen />;
   if (!firebaseUser || !usuario) {
     return (
-      <NavigationContainer>
+      <NavigationContainer key="public">
         <PublicNavigator />
       </NavigationContainer>
     );
   }
-
-  if (rol !== 'superadmin' && !negocioActivo) {
+  if (rol !== 'superadmin' && (!negocio || !negocioActivo)) {
     return <SuscripcionVencidaScreen />;
   }
 
-  return (
-    <NavigationContainer>
-      {rol === 'cajero' && (
+  if (rol === 'cajero') {
+    return (
+      <NavigationContainer key="cajero">
         <CashierNavigator
-          puedeGestionarClientes={
-            negocio?.cajerosPuedenGestionarClientes === true
-          }
+          puedeGestionarClientes={negocio?.cajerosPuedenGestionarClientes === true}
         />
-      )}
-      {rol === 'dueno' && <OwnerNavigator />}
-      {rol === 'superadmin' && <SuperAdminNavigator />}
-    </NavigationContainer>
-  );
+      </NavigationContainer>
+    );
+  }
+  if (rol === 'dueno') {
+    return (
+      <NavigationContainer key="dueno">
+        <OwnerNavigator />
+      </NavigationContainer>
+    );
+  }
+  if (rol === 'superadmin') {
+    return (
+      <NavigationContainer key="superadmin">
+        <SuperAdminNavigator />
+      </NavigationContainer>
+    );
+  }
+  return <LoadingScreen />;
 }
 
 const styles = StyleSheet.create({
