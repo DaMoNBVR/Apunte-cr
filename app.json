@@ -1,7 +1,8 @@
 {
   "expo": {
     "name": "ApunteCR",
-    "slug": "Apunte-cr",
+    "slug": "apunte-cr",
+    "owner": "damoncr",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -15,6 +16,8 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.damoncr.apuntecr",
+      "versionCode": 1,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#0C2C38",
@@ -37,7 +40,8 @@
             "image": "./assets/splash-icon.png"
           }
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }

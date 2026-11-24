@@ -79,3 +79,8 @@
 - **T6.3:** Completada. Se ajustaron tamaños, ancho, espaciado, contraste e iconos de botones, se hizo rojo el control destructivo de cajeros y se implementó el modal de cierre de sesión conservando su `testID` y textos. Se actualizó el selector de la prueba E2E; pasan `npx.cmd tsc --noEmit` y `npx.cmd expo lint`; no se ejecutaron Playwright ni emuladores.
 - **T6.4:** Completada. El error inline de validación del abono ahora expone `accessibilityRole="alert"` y `testID="detalle-abono-error"`, sin cambiar el feedback Toast/Haptics.
 - **Accesibilidad del dashboard:** Se fijaron etiquetas explícitas y sin glifos para los botones de Registrar operación, Clientes y fiados y Gestionar empleados. T3.4 pasó (1/1) con emuladores y `npx.cmd tsc --noEmit` finalizó sin errores.
+
+## Fase 7: Instaladores Android con EAS Build
+- [x] **T7.1:** Configurar identidad de Expo para `damoncr` y perfiles de compilación Android con EAS Build.
+
+- **T7.1:** Configurados `owner`, `slug`, identificador Android, versión y perfiles EAS; `extra.eas.projectId` permanece sin ID previo para inicializar un proyecto limpio. Pasan `npx.cmd tsc --noEmit` y `npx.cmd expo lint`. `npx.cmd expo-doctor` detecta dos problemas preexistentes y ajenos a esta configuración: `splash` no aceptado por el validador de esquema y falta `expo-font` como peer dependency.
