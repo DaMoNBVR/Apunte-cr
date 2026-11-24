@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
+import { colors } from '../theme/colors';
 import { useAuth } from '../context/AuthContext';
 import { listarClientesActivos } from '../services/clientesService';
 import type { Cliente } from '../types/models';
@@ -104,6 +105,7 @@ export default function ClientesScreen({ navigation }: Props) {
           accessibilityLabel="Buscar cliente"
           onChangeText={setBusqueda}
           placeholder="Buscar por nombre"
+          placeholderTextColor={colors.placeholder}
           style={styles.search}
           testID={testIDs.search}
           value={busqueda}

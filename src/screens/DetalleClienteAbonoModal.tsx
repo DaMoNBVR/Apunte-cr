@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { registrarAbono } from '../services/movimientosService';
 import type { Cliente } from '../types/models';
-import { gradients } from '../theme/colors';
+import { colors, gradients } from '../theme/colors';
 import {
   mostrarAlertaValidacion,
   mostrarConfirmacion,
@@ -124,6 +124,7 @@ export default function DetalleClienteAbonoModal({
                 setError(null);
               }}
               placeholder="Monto en colones"
+              placeholderTextColor={colors.placeholder}
               style={styles.input}
               testID={testIDs.paymentAmount}
               value={monto}

@@ -12,7 +12,7 @@ import SelectorOpciones from './SelectorOpciones';
 import type { Cliente, Movimiento } from '../types/models';
 import { metodosPago, tiposOperacion } from './cobroRapidoOpciones';
 import { formatearColones } from '../utils/formatters';
-import { gradients } from '../theme/colors';
+import { colors, gradients } from '../theme/colors';
 import { LinearGradient } from 'expo-linear-gradient';
 import styles from './CobroRapidoForm.styles';
 
@@ -142,6 +142,7 @@ export default function CobroRapidoForm({
             keyboardType="number-pad"
             onChangeText={onMontoChange}
             placeholder="0"
+            placeholderTextColor={colors.placeholder}
             style={styles.input}
             testID={testIDs.amount}
             value={monto}

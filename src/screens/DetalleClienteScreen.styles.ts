@@ -126,6 +126,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#BCCCDC',
     borderRadius: 8,
+    color: colors.text,
   },
   methodRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
   method: {

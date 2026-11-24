@@ -9,6 +9,8 @@ export const colors = {
   amber: '#B45309',
   amberLight: '#D97706',
   coral: '#FCA5A5',
+  text: '#0F172A',
+  placeholder: '#64748B',
 } as const;
 
 export const gradients = {

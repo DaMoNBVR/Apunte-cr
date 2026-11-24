@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import type { Cliente } from '../types/models';
+import { colors } from '../theme/colors';
 import { filtrarClientesPorBusqueda } from '../utils/clientSearch';
 import { formatearColones } from '../utils/formatters';
 import styles from './SelectorCliente.styles';
@@ -104,6 +105,7 @@ export default function SelectorCliente({
               autoCapitalize="words"
               onChangeText={setBusqueda}
               placeholder="Buscar por nombre"
+              placeholderTextColor={colors.placeholder}
               style={styles.search}
               testID={testIDs.search}
               value={busqueda}

@@ -1,4 +1,5 @@
 import { Text, TextInput } from 'react-native';
+import { colors } from '../theme/colors';
 import styles from './ClientesScreen.styles';
 
 const testIDs = {
@@ -32,6 +33,7 @@ export default function ClienteFormCampos({
         accessibilityLabel="Nombre del cliente"
         onChangeText={onNombreChange}
         placeholder="Nombre"
+        placeholderTextColor={colors.placeholder}
         style={styles.input}
         testID={testIDs.name}
         value={nombre}
@@ -42,6 +44,7 @@ export default function ClienteFormCampos({
         maxLength={8}
         onChangeText={onTelefonoChange}
         placeholder="Teléfono"
+        placeholderTextColor={colors.placeholder}
         style={styles.input}
         testID={testIDs.phone}
         value={telefono}
@@ -51,6 +54,7 @@ export default function ClienteFormCampos({
         keyboardType="number-pad"
         onChangeText={onLimiteChange}
         placeholder="Límite de crédito"
+        placeholderTextColor={colors.placeholder}
         style={styles.input}
         testID={testIDs.limit}
         value={limite}

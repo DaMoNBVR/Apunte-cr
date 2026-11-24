@@ -12,6 +12,7 @@ const styles = StyleSheet.create({
     borderColor: '#BCCCDC',
     borderRadius: 8,
     backgroundColor: colors.surface,
+    color: colors.text,
   },
   add: {
     flexDirection: 'row',
@@ -82,6 +83,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#BCCCDC',
     borderRadius: 8,
+    color: colors.text,
   },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
   cancel: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },

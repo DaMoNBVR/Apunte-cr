@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { crearCajero } from '../services/authService';
-import { gradients } from '../theme/colors';
+import { colors, gradients } from '../theme/colors';
 import { obtenerMensajeErrorLogin } from '../utils/authErrors';
 import {
   mostrarAlertaValidacion,
@@ -121,6 +121,7 @@ export default function CrearCajeroModal({
               setError(null);
             }}
             placeholder="Nombre"
+            placeholderTextColor={colors.placeholder}
             style={styles.input}
             testID={testIDs.name}
             value={nombre}
@@ -135,6 +136,7 @@ export default function CrearCajeroModal({
               setError(null);
             }}
             placeholder="Correo electrónico"
+            placeholderTextColor={colors.placeholder}
             style={styles.input}
             testID={testIDs.email}
             value={email}
@@ -147,6 +149,7 @@ export default function CrearCajeroModal({
               setError(null);
             }}
             placeholder="Contraseña (mínimo 6 caracteres)"
+            placeholderTextColor={colors.placeholder}
             secureTextEntry
             style={styles.input}
             testID={testIDs.password}

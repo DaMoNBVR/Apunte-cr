@@ -15,7 +15,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
 import { obtenerMensajeErrorLogin } from '../utils/authErrors';
-import { gradients } from '../theme/colors';
+import { colors, gradients } from '../theme/colors';
 import styles from './LoginScreen.styles';
 
 const testIDs = {
@@ -106,6 +106,7 @@ export default function LoginScreen() {
                 }}
                 onSubmitEditing={() => passwordInput.current?.focus()}
                 placeholder="nombre@comercio.com"
+                placeholderTextColor={colors.placeholder}
                 returnKeyType="next"
                 style={styles.input}
                 testID={testIDs.email}
@@ -125,6 +126,7 @@ export default function LoginScreen() {
                 }}
                 onSubmitEditing={handleLogin}
                 placeholder="Ingrese su contraseña"
+                placeholderTextColor={colors.placeholder}
                 returnKeyType="go"
                 secureTextEntry
                 style={styles.input}

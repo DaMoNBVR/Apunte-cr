@@ -98,6 +98,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#BCCCDC',
     borderRadius: 8,
+    color: colors.text,
   },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
   option: {

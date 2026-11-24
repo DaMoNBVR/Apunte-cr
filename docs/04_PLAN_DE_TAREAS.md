@@ -92,3 +92,8 @@
 
 - **T8.1:** Completada. README incluye comandos y conteos de pruebas existentes; se verificaron los enlaces Markdown y pasaron `npx.cmd tsc --noEmit` y `npx.cmd expo lint`. No se ejecutaron Playwright ni emuladores.
 - **Actualización T7.2:** Completada. Se actualizó Node a `24.12.0` en preview y production y se agregó `eas-build-pre-install`; `package.json` y `eas.json` se validaron como JSON. No se ejecutaron Playwright ni emuladores.
+
+## Fase 9: Compatibilidad de campos de texto en Android
+- [x] **T9.1:** Fijar la apariencia clara y los colores de texto y placeholder para todos los `TextInput`.
+
+- **T9.1:** Completada. `userInterfaceStyle: "light"` ya estaba configurado; se agregó `expo-system-ui` compatible con SDK 58 para aplicarlo en Android y se centralizaron `#0F172A` para texto y `#64748B` para placeholders en los 17 `TextInput`. Pasan `npx.cmd tsc --noEmit` y `npx.cmd expo lint`; no se ejecutaron Playwright ni emuladores.

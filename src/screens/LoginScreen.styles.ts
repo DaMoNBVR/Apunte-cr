@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#BCCCDC',
     borderRadius: 8,
-    color: '#102A43',
+    color: colors.text,
     fontSize: 16,
   },
   error: {

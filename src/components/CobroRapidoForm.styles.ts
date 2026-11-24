@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     minHeight: 60,
-    color: '#102A43',
+    color: colors.text,
     fontSize: 24,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],

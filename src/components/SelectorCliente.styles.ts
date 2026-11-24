@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native';
+import { colors } from '../theme/colors';
 
 const styles = StyleSheet.create({
   field: {
@@ -70,7 +71,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#BCCCDC',
     borderRadius: 8,
-    color: '#102A43',
+    color: colors.text,
   },
   customer: {
     paddingVertical: 14,
